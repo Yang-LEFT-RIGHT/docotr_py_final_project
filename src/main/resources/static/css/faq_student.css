@@ -1,0 +1,542 @@
+/* css/faq.css - 常见问题页面样式 */
+
+/* 搜索框 */
+.search-container {
+    margin-bottom: 30px;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    margin-bottom: 12px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    font-size: 16px; /* 调整搜索图标大小 */
+    z-index: 2;
+}
+
+.search-input {
+    flex: 1;
+    padding: 16px 20px 16px 50px; /* 调整内边距 */
+    border: 2px solid var(--border-light);
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    font-size: 13px; /* 统一表单文字为13px */
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: all var(--transition-normal);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.search-btn {
+    padding: 0 30px;
+    background-color: var(--secondary-color);
+    color: white;
+    border: none;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    font-weight: 500;
+    font-size: 13px; /* 统一按钮文字为13px */
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.search-btn:hover {
+    background-color: #2980b9;
+}
+
+.search-hint {
+    font-size: 13px; /* 统一次要内容为13px */
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 分类导航 */
+.category-nav {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--border-light);
+}
+
+.category-btn {
+    padding: 10px 20px; /* 调整内边距 */
+    background-color: var(--bg-tertiary);
+    border: 2px solid transparent;
+    border-radius: 30px;
+    font-size: 13px; /* 统一次要内容为13px */
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    white-space: nowrap;
+}
+
+.category-btn:hover {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+.category-btn.active {
+    background-color: var(--secondary-color);
+    color: white;
+    border-color: var(--secondary-color);
+}
+
+/* FAQ分类区域 */
+.faq-category {
+    background-color: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    padding: 30px;
+    margin-bottom: 30px;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-sm);
+}
+
+.category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--border-light);
+}
+
+.category-header h2 {
+    font-size: 16px; /* 统一区块标题为16px */
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.question-count {
+    background-color: var(--bg-tertiary);
+    color: var(--text-secondary);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px; /* 统一次要内容为13px */
+    font-weight: 500;
+}
+
+/* FAQ项目 */
+.faq-item {
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: all var(--transition-normal);
+}
+
+.faq-item:hover {
+    border-color: rgba(52, 152, 219, 0.3);
+    box-shadow: var(--shadow-sm);
+}
+
+.faq-item.expanded {
+    border-color: var(--secondary-color);
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.15);
+}
+
+.faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px; /* 调整内边距 */
+    background-color: var(--bg-tertiary);
+    cursor: pointer;
+    transition: background-color var(--transition-normal);
+}
+
+.faq-question:hover {
+    background-color: var(--bg-secondary);
+}
+
+.faq-question h3 {
+    font-size: 14px; /* 统一主要内容为14px */
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    flex: 1;
+}
+
+.faq-toggle {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 13px; /* 统一次要内容为13px */
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all var(--transition-normal);
+    min-width: 36px; /* 调整大小 */
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.faq-toggle:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: var(--text-primary);
+}
+
+.faq-item.expanded .faq-toggle {
+    transform: rotate(180deg);
+    color: var(--secondary-color);
+}
+
+/* 答案区域 */
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.faq-item.expanded .faq-answer {
+    max-height: 2000px;
+}
+
+.faq-answer-content {
+    padding: 20px; /* 调整内边距 */
+}
+
+.faq-answer p {
+    margin-bottom: 16px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    font-size: 14px; /* 统一主要内容为14px */
+}
+
+.faq-answer ol, .faq-answer ul {
+    margin-left: 20px;
+    margin-bottom: 16px;
+}
+
+.faq-answer li {
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    font-size: 13px; /* 统一次要内容为13px */
+}
+
+/* 提示框样式 */
+.tip-box, .warning-box, .note-box {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    margin: 16px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.tip-box {
+    background-color: rgba(241, 196, 15, 0.1);
+    border-left: 4px solid #f1c40f;
+}
+
+.warning-box {
+    background-color: rgba(231, 76, 60, 0.1);
+    border-left: 4px solid #e74c3c;
+}
+
+.note-box {
+    background-color: rgba(52, 152, 219, 0.1);
+    border-left: 4px solid var(--secondary-color);
+}
+
+.tip-box i, .warning-box i, .note-box i {
+    margin-top: 2px;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.tip-box p, .warning-box p, .note-box p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 13px; /* 统一次要内容为13px */
+}
+
+/* 方法区域 */
+.method-section {
+    background-color: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.method-section h4 {
+    font-size: 14px; /* 统一主要内容为14px */
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+.method-section p {
+    font-size: 13px; /* 统一次要内容为13px */
+}
+
+/* 规则区域 */
+.rules-section {
+    margin-bottom: 20px;
+}
+
+.rules-section h4 {
+    font-size: 14px; /* 统一主要内容为14px */
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+}
+
+.rules-section p {
+    font-size: 13px; /* 统一次要内容为13px */
+}
+
+/* 格式网格 */
+.format-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.format-card {
+    background-color: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+}
+
+.format-card h4 {
+    font-size: 14px; /* 统一主要内容为14px */
+    margin-bottom: 8px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.format-card p {
+    font-size: 13px; /* 统一次要内容为13px */
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* 联系信息 */
+.contact-info {
+    background-color: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 16px;
+}
+
+.contact-info h4 {
+    font-size: 14px; /* 统一主要内容为14px */
+    margin-bottom: 12px;
+    color: var(--text-primary);
+}
+
+.contact-info ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.contact-info li {
+    margin-bottom: 10px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px; /* 统一次要内容为13px */
+}
+
+/* 优化区域 */
+.optimization-section {
+    margin-bottom: 16px;
+}
+
+.optimization-section h4 {
+    font-size: 14px; /* 统一主要内容为14px */
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.optimization-section p {
+    font-size: 13px; /* 统一次要内容为13px */
+}
+
+/* 帮助选项 */
+.help-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.help-option {
+    background-color: var(--bg-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    transition: all var(--transition-normal);
+    border: 1px solid transparent;
+}
+
+.help-option:hover {
+    transform: translateY(-5px);
+    border-color: var(--secondary-color);
+    box-shadow: var(--shadow-md);
+}
+
+.help-option h4 {
+    font-size: 14px; /* 统一主要内容为14px */
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.help-option p {
+    font-size: 13px; /* 统一次要内容为13px */
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+.help-link {
+    color: var(--secondary-color);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px; /* 统一次要内容为13px */
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all var(--transition-normal);
+}
+
+.help-link:hover {
+    gap: 10px;
+    text-decoration: underline;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .category-nav {
+        overflow-x: auto;
+        padding-bottom: 10px;
+        margin-bottom: 30px;
+    }
+    
+    .category-nav::-webkit-scrollbar {
+        height: 4px;
+    }
+    
+    .category-nav::-webkit-scrollbar-thumb {
+        background-color: var(--border-light);
+        border-radius: 2px;
+    }
+    
+    .search-box {
+        flex-direction: column;
+    }
+    
+    .search-input {
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        padding: 14px 20px 14px 50px; /* 调整内边距 */
+    }
+    
+    .search-btn {
+        border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        padding: 14px;
+        width: 100%;
+        font-size: 12px; /* 在小屏幕时调整为12px */
+    }
+    
+    .faq-category {
+        padding: 20px;
+    }
+    
+    .category-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .question-count {
+        align-self: flex-start;
+        font-size: 12px; /* 在小屏幕时调整为12px */
+    }
+    
+    .faq-question {
+        padding: 16px;
+    }
+    
+    .faq-question h3 {
+        font-size: 13px; /* 在小屏幕时调整为13px */
+    }
+    
+    .faq-answer-content {
+        padding: 16px;
+    }
+    
+    .faq-answer p {
+        font-size: 13px; /* 在小屏幕时调整为13px */
+    }
+    
+    .help-options {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .category-btn {
+        padding: 8px 16px;
+        font-size: 12px; /* 在小屏幕时调整为12px */
+    }
+    
+    .category-header h2 {
+        font-size: 14px; /* 在小屏幕时调整为14px */
+    }
+    
+    .faq-answer-content {
+        padding: 14px;
+    }
+    
+    .format-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-hint {
+        font-size: 12px; /* 在小屏幕时调整为12px */
+    }
+    
+    .help-option h4 {
+        font-size: 13px; /* 在小屏幕时调整为13px */
+    }
+    
+    .help-option p {
+        font-size: 12px; /* 在小屏幕时调整为12px */
+    }
+    
+    .help-link {
+        font-size: 12px; /* 在小屏幕时调整为12px */
+    }
+}

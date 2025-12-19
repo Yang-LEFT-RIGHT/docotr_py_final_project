@@ -1,0 +1,823 @@
+// js/task-list.js - 完整修复版（修复分页顺序）
+class TaskListManager {
+    constructor() {
+        this.tasks = [];
+        this.filteredTasks = [];
+        this.currentPage = 1;
+        this.pageSize = 8;
+        this.searchKeyword = '';
+        this.pendingFilters = {
+            taskType: 'all',
+            taskStatus: 'all',
+            sortBy: 'deadline'
+        };
+        this.appliedFilter = false; // 新增：标记是否是已申请任务筛选
+        this.init();
+    }
+    
+    init() {
+        console.log('TaskListManager 初始化开始');
+        this.loadTaskData();
+        this.bindEvents();
+        this.checkUrlFilter(); // 新增：检查URL参数
+        this.renderTaskList();
+        console.log('TaskListManager 初始化完成');
+    }
+    
+    // 新增：检查URL参数，处理已申请任务筛选
+    checkUrlFilter() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const filter = urlParams.get('filter');
+        
+        if (filter === 'applied') {
+            this.appliedFilter = true;
+            // 设置页面标题
+            const pageTitle = document.querySelector('.page-title');
+            if (pageTitle) {
+                pageTitle.textContent = '已申请任务';
+            }
+            
+            // 显示筛选状态提示
+            this.showAppliedFilterBadge();
+            
+            // 应用已申请筛选
+            this.applyAppliedFilter();
+        }
+    }
+
+    // 新增：显示已申请筛选徽章
+    showAppliedFilterBadge() {
+        const sectionHeader = document.querySelector('.section-header');
+        if (sectionHeader) {
+            const badge = document.createElement('span');
+            badge.className = 'filter-badge';
+            badge.style.cssText = `
+                background: linear-gradient(135deg, #3498db, #2980b9);
+                color: white;
+                padding: 4px 12px;
+                border-radius: 12px;
+                font-size: 12px;
+                font-weight: 600;
+                margin-left: 10px;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            `;
+            badge.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                已申请任务
+            `;
+            
+            const title = sectionHeader.querySelector('.section-title');
+            if (title) {
+                title.appendChild(badge);
+            }
+        }
+    }
+    
+    // 新增：应用已申请任务筛选
+    applyAppliedFilter() {
+        // 筛选出已申请的任务（applied为true的任务）
+        this.filteredTasks = this.tasks.filter(task => task.applied === true);
+        
+        // 更新任务计数
+        this.updateTaskCount();
+        
+        // 渲染列表
+        this.renderTaskList();
+    }
+
+    loadTaskData() {
+        console.log('加载任务数据');
+        /*this.tasks = [
+            {
+                id: 1,
+                title: "《数据结构》课程助教",
+                description: "协助《数据结构》课程的教学工作，包括批改作业、组织实验课、答疑辅导等。需要每周参加课程组会议。",
+                type: "课程助教",
+                status: "pending",
+                publisher: "李教授",
+                deadline: "2024-06-15",
+                workload: "20小时",
+                publishDate: "2024-06-01"
+            },
+            
+        ];*/
+        
+        // 从服务器获取任务数据
+        fetch('/tasklist')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                //console.log('获取到的原始数据:', response.json());
+                return response.json();
+            })
+            .then(data => {
+                this.tasks = data;
+                console.log('获取到的任务数据:', this.tasks);
+                console.log('任务数据加载完成，数量:', this.tasks.length);
+                this.filteredTasks = [...this.tasks];
+                this.renderTaskList();
+            })
+            .catch(error => console.error('获取任务数据失败:', error));
+
+        //console.log('任务数据加载完成，数量:', this.tasks.length);
+        //this.filteredTasks = [...this.tasks];
+    }
+    
+    bindEvents() {
+        console.log('绑定事件开始');
+        
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        
+        // 如果是已申请任务页面，禁用筛选和搜索功能
+        if (this.appliedFilter) {
+            if (searchInput) searchInput.disabled = true;
+            if (searchClear) searchClear.style.display = 'none';
+            if (applyFiltersBtn) applyFiltersBtn.style.display = 'none';
+            if (clearFiltersBtn) {
+                // 修改清除筛选按钮为"查看所有任务"
+                clearFiltersBtn.innerHTML = '<i class="fas fa-list"></i> 查看所有任务';
+                clearFiltersBtn.removeEventListener('click', this.clearFilters.bind(this));
+                clearFiltersBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.location.href = 'task-list.html';
+                });
+            }
+            
+            // 隐藏筛选区域
+            const filterSection = document.querySelector('.filter-section');
+            if (filterSection) {
+                filterSection.style.opacity = '0.6';
+                filterSection.style.pointerEvents = 'none';
+            }
+            
+            console.log('已申请任务页面，筛选功能已禁用');
+        } else {
+            // 原来的筛选功能绑定
+            if (searchInput && searchClear) {
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        this.applyFilters();
+                    }
+                });
+                
+                searchClear.addEventListener('click', () => {
+                    searchInput.value = '';
+                    searchClear.classList.remove('show');
+                    this.pendingFilters.searchKeyword = '';
+                    this.showPendingState();
+                });
+                
+                searchInput.addEventListener('input', (e) => {
+                    const value = e.target.value.trim();
+                    if (value) {
+                        searchClear.classList.add('show');
+                    } else {
+                        searchClear.classList.remove('show');
+                    }
+                    this.pendingFilters.searchKeyword = value;
+                    this.showPendingState();
+                });
+            }
+            
+            if (applyFiltersBtn) {
+                applyFiltersBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.applyFilters();
+                });
+            }
+            
+            if (clearFiltersBtn) {
+                clearFiltersBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.clearFilters();
+                });
+            }
+        }
+        
+        // 任务类型选择 - 只更新待筛选状态
+        const taskTypeSelect = document.getElementById('task-type');
+        if (taskTypeSelect && !this.appliedFilter) {
+            taskTypeSelect.addEventListener('change', (e) => {
+                this.pendingFilters.taskType = e.target.value;
+                this.showPendingState();
+            });
+        }
+        
+        // 任务状态选择 - 只更新待筛选状态
+        const taskStatusSelect = document.getElementById('task-status');
+        if (taskStatusSelect && !this.appliedFilter) {
+            taskStatusSelect.addEventListener('change', (e) => {
+                this.pendingFilters.taskStatus = e.target.value;
+                this.showPendingState();
+            });
+        }
+        
+        // 排序选项 - 只更新待筛选状态
+        if (!this.appliedFilter) {
+            document.querySelectorAll('.sort-option').forEach(option => {
+                option.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.handlePendingSortClick(option);
+                });
+            });
+        }
+        
+        // 分页按钮
+        document.getElementById('prevPageBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.prevPage();
+        });
+        
+        document.getElementById('nextPageBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.nextPage();
+        });
+        
+        this.delegateTaskEvents();
+    }
+    
+    // 新增：更新任务计数显示
+    updateTaskCount() {
+        const taskCount = document.getElementById('task-count');
+        if (taskCount) {
+            taskCount.textContent = this.filteredTasks.length;
+            if (this.appliedFilter) {
+                const totalCount = document.getElementById('total-task-count');
+                if (totalCount) {
+                    totalCount.textContent = `（共${this.tasks.length}个任务中的${this.filteredTasks.length}个）`;
+                }
+            }
+        }
+    }
+    
+    // 处理待筛选的排序点击
+    handlePendingSortClick(option) {
+        document.querySelectorAll('.sort-option').forEach(opt => {
+            opt.classList.remove('active');
+        });
+        option.classList.add('active');
+        this.pendingFilters.sortBy = option.getAttribute('data-sort');
+        this.showPendingState();
+    }
+    
+    // 显示待筛选状态
+    showPendingState() {
+        const applyBtn = document.getElementById('applyFiltersBtn');
+        if (applyBtn && !this.appliedFilter) {
+            applyBtn.classList.add('pending');
+            this.showFilterStatus();
+        }
+    }
+    
+    // 显示筛选状态提示
+    showFilterStatus() {
+        let hasPendingFilters = false;
+        const currentValues = this.getCurrentFilterValues();
+        
+        if (this.pendingFilters.searchKeyword && this.pendingFilters.searchKeyword !== '') {
+            hasPendingFilters = true;
+        }
+        if (this.pendingFilters.taskType !== currentValues.taskType) {
+            hasPendingFilters = true;
+        }
+        if (this.pendingFilters.taskStatus !== currentValues.taskStatus) {
+            hasPendingFilters = true;
+        }
+        if (this.pendingFilters.sortBy !== currentValues.sortBy) {
+            hasPendingFilters = true;
+        }
+        
+        if (hasPendingFilters) {
+            this.showToast('请点击"应用筛选"按钮应用当前筛选条件', 'info', 2000);
+        }
+    }
+    
+    // 获取当前应用的筛选值
+    getCurrentFilterValues() {
+        const searchInput = document.getElementById('search-input');
+        const taskType = document.getElementById('task-type').value;
+        const taskStatus = document.getElementById('task-status').value;
+        const activeSortOption = document.querySelector('.sort-option.active');
+        const sortBy = activeSortOption ? activeSortOption.getAttribute('data-sort') : 'deadline';
+        
+        return {
+            searchKeyword: searchInput ? searchInput.value.trim() : '',
+            taskType: taskType,
+            taskStatus: taskStatus,
+            sortBy: sortBy
+        };
+    }
+
+    renderTaskList() {
+        console.log('渲染任务列表开始');
+        const container = document.getElementById('task-cards-container');
+        const taskCount = document.getElementById('task-count');
+        
+        if (this.filteredTasks.length === 0) {
+            container.innerHTML = this.createEmptyState();
+            this.updateTaskCount();
+            this.updatePagination();
+            return;
+        }
+        
+        const startIndex = (this.currentPage - 1) * this.pageSize;
+        const endIndex = Math.min(startIndex + this.pageSize, this.filteredTasks.length);
+        const currentTasks = this.filteredTasks.slice(startIndex, endIndex);
+        
+        container.innerHTML = '';
+        currentTasks.forEach(task => {
+            const taskCard = this.createTaskCard(task);
+            container.appendChild(taskCard);
+        });
+        
+        this.updateTaskCount();
+        this.updatePagination();
+        this.delegateTaskEvents();
+    }
+    
+    createEmptyState() {
+        if (this.appliedFilter) {
+            return `
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h3>暂无已申请任务</h3>
+                    <p>您还没有申请过任何任务，快去任务列表申请新任务吧</p>
+                    <button class="btn" style="margin-top: 15px;" onclick="window.location.href='task-list.html'">
+                        <i class="fas fa-arrow-right"></i> 查看所有任务
+                    </button>
+                </div>
+            `;
+        } else {
+            return `
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h3>暂无任务</h3>
+                    <p>当前筛选条件下没有找到匹配的任务，请尝试调整筛选条件</p>
+                </div>
+            `;
+        }
+    }
+    
+    createTaskCard(task) {
+        const card = document.createElement('div');
+        card.className = `task-card`;
+        card.setAttribute('data-task-id', task.id);
+        
+        const statusColors = {
+            //'pending': '#f39c12',
+            'open': '#2ecc71',
+            //'rejected': '#95a5a6',
+            'closed': '#e74c3c'
+        };
+        
+        const statusText = {
+            'open': '开放',
+            'closed': '关闭',
+            //'rejected': '已拒绝',
+            //'expired': '已过期'
+        };
+        
+        const typeColors = {
+            '助教岗': '#3498db',
+            '非助教岗': '#9b59b6',
+            //'科研助理': '#2ecc71',
+            //'行政助理': '#e74c3c',
+            //'其他': '#f39c12'
+        };
+        
+        const statusColor = statusColors[task.status] || '#95a5a6';
+        const typeColor = typeColors[task.type] || '#3498db';
+        const type=task.is_teaching_assistant?'助教岗':'非助教岗'
+        
+        // 新增：已申请标记
+        const appliedBadge = task.applied ? `
+            <span class="applied-badge" style="
+                background: linear-gradient(135deg, #2ecc71, #27ae60);
+                color: white;
+                padding: 2px 8px;
+                border-radius: 10px;
+                font-size: 10px;
+                font-weight: 600;
+                margin-left: 8px;
+                display: inline-flex;
+                align-items: center;
+                gap: 2px;
+            ">
+                <i class="fas fa-check" style="font-size: 8px;"></i>
+                已申请
+            </span>
+        ` : '';
+
+
+        card.innerHTML = `
+            <div class="task-header">
+                <div class="task-title">
+                    ${task.title}
+                    ${appliedBadge}
+                </div>
+            </div>
+            
+            <div class="task-tags">
+                <span class="type-tag" style="background-color: ${typeColor}20; color: ${typeColor}">
+                    ${type}
+                </span>
+                <span class="status-tag-small" style="background-color: ${statusColor}20; color: ${statusColor}">
+                    ${statusText[task.status]}
+                </span>
+            </div>
+            
+            <div class="task-description">
+                ${task.description}
+            </div>
+            
+            <div class="task-info-bar">
+                <div class="task-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">发布人</span>
+                        <span class="meta-value">${task.publisher_id}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">截止时间</span>
+                        <span class="meta-value">${task.application_deadline}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">工作量</span>
+                        <span class="meta-value">${task.workload_credits}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">发布时间</span>
+                        <span class="meta-value">${task.academic_year}</span>
+                    </div>
+                </div>
+                
+                <div class="task-actions">
+                    <button class="action-btn detail" data-action="view" data-task-id="${task.job_id}">
+                        <i class="fas fa-eye"></i>
+                        查看详情
+                    </button>
+                    ${task.status === 'open' && !this.appliedFilter ? `
+                    <button class="action-btn confirm" data-action="confirm" data-task-id="${task.job_id}">
+                        <i class="fas fa-check"></i>
+                        确认任务
+                    </button>
+                    <button class="action-btn reject" data-action="reject" data-task-id="${task.job_id}">
+                        <i class="fas fa-times"></i>
+                        拒绝
+                    </button>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+        
+        card.style.borderLeftColor = statusColor;
+        return card;
+    }
+    
+    delegateTaskEvents() {
+        const container = document.getElementById('task-cards-container');
+        if (!container) return;
+        
+        container.removeEventListener('click', this.handleContainerClick);
+        
+        this.handleContainerClick = (e) => {
+            const button = e.target.closest('button');
+            if (button && button.classList.contains('action-btn')) {
+                const action = button.getAttribute('data-action');
+                const taskId = parseInt(button.getAttribute('data-task-id'));
+                
+                if (!action || !taskId) return;
+                
+                e.preventDefault();
+                e.stopPropagation();
+                
+                switch(action) {
+                    case 'view':
+                        this.viewTaskDetail(taskId);
+                        break;
+                    case 'confirm':
+                        this.confirmTask(taskId);
+                        break;
+                    case 'reject':
+                        this.rejectTask(taskId);
+                        break;
+                }
+                return;
+            }
+        };
+        
+        container.addEventListener('click', this.handleContainerClick);
+    }
+    
+    viewTaskDetail(taskId) {
+        window.location.href = `task-detail.html?id=${taskId}`;
+    }
+    
+    confirmTask(taskId) {
+        const task = this.tasks.find(t => t.job_id === taskId);
+        if (!task){
+            console.log(`未找到任务 ID ${taskId}`);
+            return;
+        }
+        
+        let is_confirmed_with_teacher=0
+        if (confirm(`确认接受任务 "${task.title}" 吗？\n\n工作量：${task.workload_credits}\n截止时间：${task.application_deadline}\n\n确认后无法更改。`)) {
+            // 添加调试信息，查看task对象结构和is_teaching_assistant字段
+            console.log('当前任务对象:', task);
+            console.log('is_teaching_assistant字段值:', task.is_teaching_assistant);
+            console.log('is_teaching_assistant字段类型:', typeof task.is_teaching_assistant);
+            
+            if(task.is_teaching_assistant === 1 || task.is_teaching_assistant === '1' || task.is_teaching_assistant === true){
+                console.log('检测到助教岗任务，准备弹出确认弹窗');
+                if(confirm('检测到该任务为助教岗，请确认是否与老师确认过'))
+                    is_confirmed_with_teacher=1;
+                else is_confirmed_with_teacher=0;
+            } else {
+                console.log('非助教岗任务，跳过助教确认步骤');
+            }
+            task.status = 'confirmed';
+            this.showToast(`任务 "${task.title}" 已确认！`, 'success');
+            
+            if (window.notificationSystem) {
+                window.notificationSystem.addNotification(
+                    '任务已确认',
+                    `您已确认接受任务：${task.title}`,
+                    'success',
+                    `task-detail.html?id=${taskId}`
+                );
+            }
+            const userData=localStorage.getItem('docim_user');
+            const student_id=JSON.parse(userData).student_id;
+            fetch('/task/confirm', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    job_id: taskId,
+                    student_id: student_id,
+                    status:'under_review',
+                    confirmed_with_teacher: is_confirmed_with_teacher === 1
+                })
+            })
+            .then(response => response.text())
+            .then(data => {
+                if (data === 'success') {
+                    this.showToast(`任务 "${task.title}" 已确认！`, 'success');
+                    this.applyFilters();
+                } else {
+                    this.showToast(`确认任务 "${task.title}" 失败：${data.message}`, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('确认任务时出错:', error);
+                this.showToast(`确认任务 "${task.title}" 时出错`, 'error');
+            });
+        }
+    }
+    
+    rejectTask(taskId) {
+        const task = this.tasks.find(t => t.job_id === taskId);
+        if (!task){
+            console.log(`未找到任务 ID ${taskId}`);
+            return;
+        }
+        
+        const reason = prompt(`请输入拒绝任务 "${task.title}" 的原因：`);
+        if (reason !== null && reason.trim() !== '') {
+            task.status = 'rejected';
+            this.showToast(`任务 "${task.title}" 已拒绝`, 'info');
+            
+            if (window.notificationSystem) {
+                window.notificationSystem.addNotification(
+                    '任务已拒绝',
+                    `您已拒绝任务：${task.title}\n原因：${reason}`,
+                    'alert',
+                    `task-detail.html?id=${taskId}`
+                );
+            }
+            
+            this.applyFilters();
+        }
+    }
+    
+    applyFilters() {
+        const taskType = document.getElementById('task-type').value;
+        const taskStatus = document.getElementById('task-status').value;
+        const activeSortOption = document.querySelector('.sort-option.active');
+        const sortBy = activeSortOption ? activeSortOption.getAttribute('data-sort') : 'deadline';
+        
+        this.filteredTasks = this.tasks.filter(task => {
+            if (taskType !== 'all') {
+                const typeMap = {
+                    'ta': '课程助教',
+                    'lab': '实验管理',
+                    'research': '科研助理',
+                    'admin': '行政助理',
+                    'other': '其他'
+                };
+                if (task.type !== typeMap[taskType]) {
+                    return false;
+                }
+            }
+            
+            if (taskStatus !== 'all' && task.status !== taskStatus) {
+                return false;
+            }
+            
+            if (this.searchKeyword) {
+                const searchLower = this.searchKeyword.toLowerCase();
+                const searchFields = [
+                    task.title,
+                    task.description,
+                    task.publisher,
+                    task.type
+                ];
+                
+                const hasMatch = searchFields.some(field => 
+                    field && field.toLowerCase().includes(searchLower)
+                );
+                
+                if (!hasMatch) {
+                    return false;
+                }
+            }
+            
+            return true;
+        });
+        
+        this.filteredTasks.sort((a, b) => {
+            switch(sortBy) {
+                case 'deadline':
+                    return new Date(a.deadline) - new Date(b.deadline);
+                case 'publish':
+                    return new Date(b.publishDate) - new Date(a.publishDate);
+                case 'workload':
+                    const aHours = parseInt(a.workload) || 0;
+                    const bHours = parseInt(b.workload) || 0;
+                    return aHours - bHours;
+                default:
+                    return 0;
+            }
+        });
+        
+        this.currentPage = 1;
+        this.renderTaskList();
+    }
+    
+    clearFilters() {
+        document.getElementById('search-input').value = '';
+        this.searchKeyword = '';
+        document.getElementById('search-clear').classList.remove('show');
+        
+        document.getElementById('task-type').value = 'all';
+        document.getElementById('task-status').value = 'all';
+        
+        document.querySelectorAll('.sort-option').forEach(option => {
+            option.classList.remove('active');
+        });
+        const defaultSort = document.querySelector('.sort-option[data-sort="deadline"]');
+        if (defaultSort) defaultSort.classList.add('active');
+        
+        this.filteredTasks = [...this.tasks];
+        this.currentPage = 1;
+        this.renderTaskList();
+        
+        this.showToast('所有筛选条件已清除', 'info');
+    }
+    
+    // 修复的分页方法
+    updatePagination() {
+        const paginationContainer = document.getElementById('paginationContainer');
+        const totalPages = Math.ceil(this.filteredTasks.length / this.pageSize);
+        
+        if (totalPages <= 1) {
+            paginationContainer.style.display = 'none';
+            return;
+        }
+        
+        paginationContainer.style.display = 'flex';
+        
+        // 清除现有的页码按钮（除了上一页和下一页）
+        const existingPages = paginationContainer.querySelectorAll('.page-number');
+        existingPages.forEach(page => page.remove());
+        
+        // 获取上一页按钮
+        const prevBtn = document.getElementById('prevPageBtn');
+        if (!prevBtn) return;
+        
+        // 创建一个文档片段来一次性添加所有页码
+        const fragment = document.createDocumentFragment();
+        
+        // 创建页码按钮，按正确顺序（1, 2, 3...）
+        for (let i = 1; i <= totalPages; i++) {
+            const pageBtn = document.createElement('button');
+            pageBtn.className = `pagination-btn page-number ${i === this.currentPage ? 'active' : ''}`;
+            pageBtn.textContent = i;
+            pageBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.goToPage(i);
+            });
+            fragment.appendChild(pageBtn);
+        }
+        
+        // 将页码按钮插入到上一页按钮之后
+        prevBtn.after(fragment);
+        
+        // 更新按钮状态
+        const nextBtn = document.getElementById('nextPageBtn');
+        prevBtn.disabled = this.currentPage === 1;
+        nextBtn.disabled = this.currentPage === totalPages;
+    }
+    
+    goToPage(pageNum) {
+        const totalPages = Math.ceil(this.filteredTasks.length / this.pageSize);
+        if (pageNum >= 1 && pageNum <= totalPages) {
+            this.currentPage = pageNum;
+            this.renderTaskList();
+            
+            const contentArea = document.querySelector('.content-area');
+            if (contentArea) {
+                contentArea.scrollTop = 0;
+            }
+        }
+    }
+    
+    prevPage() {
+        if (this.currentPage > 1) {
+            this.currentPage--;
+            this.renderTaskList();
+            
+            const contentArea = document.querySelector('.content-area');
+            if (contentArea) {
+                contentArea.scrollTop = 0;
+            }
+        }
+    }
+    
+    nextPage() {
+        const totalPages = Math.ceil(this.filteredTasks.length / this.pageSize);
+        if (this.currentPage < totalPages) {
+            this.currentPage++;
+            this.renderTaskList();
+            
+            const contentArea = document.querySelector('.content-area');
+            if (contentArea) {
+                contentArea.scrollTop = 0;
+            }
+        }
+    }
+    
+    showToast(message, type = 'info') {
+        if (window.notificationSystem && window.notificationSystem.showToast) {
+            window.notificationSystem.showToast(message, type);
+        } else {
+            alert(message);
+        }
+    }
+}
+
+// 在 task-list.js 的 DOMContentLoaded 事件中添加
+document.addEventListener('DOMContentLoaded', function() {
+    const savedUser = localStorage.getItem('docim_user');
+    if (!savedUser) {
+        window.location.href = 'index.html';
+        return;
+    }
+    
+    // 初始化任务列表管理器
+    window.TaskListManager = new TaskListManager();
+    
+    // 确保通知系统初始化 - 添加延迟以确保DOM完全加载
+    setTimeout(() => {
+        if (!window.notificationSystem && typeof NotificationSystem !== 'undefined') {
+            try {
+                window.notificationSystem = new NotificationSystem();
+                console.log('通知系统在任务列表页面初始化成功');
+            } catch (error) {
+                console.error('通知系统初始化失败:', error);
+            }
+        } else if (window.notificationSystem) {
+            console.log('通知系统已存在，更新计数');
+            window.notificationSystem.updateNotificationCount();
+        }
+    }, 500); // 延迟500ms确保DOM完全加载
+});
+
+function logout() {
+    if (confirm('确定要退出登录吗？')) {
+        localStorage.removeItem('docim_user');
+        window.location.href = 'index.html';
+    }
+}
