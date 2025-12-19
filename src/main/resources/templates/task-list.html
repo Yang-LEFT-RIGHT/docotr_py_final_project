@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/theme.css">
     <link rel="stylesheet" href="css/notification.css">
     <link rel="stylesheet" href="css/task-list.css">
+    <script src="js/task-manager.js"></script>
 </head>
 <body>
     <!-- 顶部通栏 -->
@@ -153,7 +154,7 @@
                 <div class="filter-group">
                     <label class="filter-label">排序方式</label>
                     <div class="sort-options">
-                        <button class="sort-option active" sort="deadline">
+                        <button class="sort-option active" data-sort="deadline">
                             <i class="fas fa-calendar-alt"></i>
                             截止时间
                         </button>
@@ -174,8 +175,7 @@
                         清除筛选
                     </button>
                     <button class="btn btn-primary" id="applyFiltersBtn">
-                        <i class="fas fa-filter"></i>
-                        应用筛选
+                        确认
                     </button>
                 </div>
             </div>

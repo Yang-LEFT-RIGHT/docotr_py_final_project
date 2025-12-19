@@ -108,8 +108,8 @@
             <!-- 页面标题区域 -->
             <div class="page-header">
                 <div class="page-title-section">
-                    <h1 class="page-title">统计分析</h1>
-                    <p class="page-subtitle">系统数据统计与可视化分析，助您掌握全局情况</p>
+                    <h1 class="page-title">博士生任务领取分析</h1>
+                    <p class="page-subtitle">信息管理系博士生任务领取与完成情况统计分析</p>
                 </div>
                 
                 <div class="header-actions">
@@ -140,36 +140,6 @@
                 <div class="metric-card">
                     <div class="metric-header">
                         <div class="metric-icon">
-                            <i class="fas fa-tasks"></i>
-                        </div>
-                        <div class="metric-trend up">
-                            <i class="fas fa-arrow-up"></i>
-                            12%
-                        </div>
-                    </div>
-                    <div class="metric-content">
-                        <div class="metric-value" id="totalTasks">45</div>
-                        <div class="metric-label">总任务数</div>
-                    </div>
-                    <div class="metric-footer">
-                        <div class="metric-detail">
-                            <span class="detail-label">已完成</span>
-                            <span class="detail-value">36</span>
-                        </div>
-                        <div class="metric-detail">
-                            <span class="detail-label">进行中</span>
-                            <span class="detail-value">7</span>
-                        </div>
-                        <div class="metric-detail">
-                            <span class="detail-label">待确认</span>
-                            <span class="detail-value">2</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="metric-card">
-                    <div class="metric-header">
-                        <div class="metric-icon" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
                             <i class="fas fa-user-graduate"></i>
                         </div>
                         <div class="metric-trend up">
@@ -178,51 +148,51 @@
                         </div>
                     </div>
                     <div class="metric-content">
-                        <div class="metric-value" id="activeStudents">12</div>
-                        <div class="metric-label">已完成任务的博士生</div>
+                        <div class="metric-value" id="totalStudents">48</div>
+                        <div class="metric-label">博士生总数</div>
                     </div>
                     <div class="metric-footer">
                         <div class="metric-detail">
-                            <span class="detail-label">参与任务</span>
-                            <span class="detail-value">10</span>
+                            <span class="detail-label">已领取任务</span>
+                            <span class="detail-value" id="assignedStudents">36</span>
                         </div>
                         <div class="metric-detail">
-                            <span class="detail-label">平均任务数</span>
-                            <span class="detail-value">3.8</span>
+                            <span class="detail-label">未领取任务</span>
+                            <span class="detail-value" id="unassignedStudents">12</span>
                         </div>
                         <div class="metric-detail">
-                            <span class="detail-label">参与率</span>
-                            <span class="detail-value">83%</span>
+                            <span class="detail-label">领取率</span>
+                            <span class="detail-value" id="assignmentRate">75%</span>
                         </div>
                     </div>
                 </div>
                 
                 <div class="metric-card">
                     <div class="metric-header">
-                        <div class="metric-icon" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
-                            <i class="fas fa-money-bill-wave"></i>
+                        <div class="metric-icon" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
+                            <i class="fas fa-tasks"></i>
                         </div>
                         <div class="metric-trend up">
                             <i class="fas fa-arrow-up"></i>
-                            15%
+                            12%
                         </div>
                     </div>
                     <div class="metric-content">
-                        <div class="metric-value" id="totalStipend">¥32,400</div>
-                        <div class="metric-label">津贴总额</div>
+                        <div class="metric-value" id="assignedTasks">65</div>
+                        <div class="metric-label">已分配任务总数</div>
                     </div>
                     <div class="metric-footer">
                         <div class="metric-detail">
-                            <span class="detail-label">已发放</span>
-                            <span class="detail-value">¥24,800</span>
+                            <span class="detail-label">已完成</span>
+                            <span class="detail-value" id="completedTasks">52</span>
                         </div>
                         <div class="metric-detail">
-                            <span class="detail-label">待发放</span>
-                            <span class="detail-value">¥2,000</span>
+                            <span class="detail-label">进行中</span>
+                            <span class="detail-value" id="inProgressTasks">10</span>
                         </div>
                         <div class="metric-detail">
-                            <span class="detail-label">人均津贴</span>
-                            <span class="detail-value">¥2,700</span>
+                            <span class="detail-label">待开始</span>
+                            <span class="detail-value" id="pendingTasks">3</span>
                         </div>
                     </div>
                 </div>
@@ -230,29 +200,59 @@
                 <div class="metric-card">
                     <div class="metric-header">
                         <div class="metric-icon" style="background: linear-gradient(135deg, #3498db, #2980b9);">
-                            <i class="fas fa-clock"></i>
+                            <i class="fas fa-chart-pie"></i>
                         </div>
-                        <div class="metric-trend down">
-                            <i class="fas fa-arrow-down"></i>
+                        <div class="metric-trend up">
+                            <i class="fas fa-arrow-up"></i>
                             5%
                         </div>
                     </div>
                     <div class="metric-content">
-                        <div class="metric-value" id="avgCompletionTime">4.2</div>
-                        <div class="metric-label">平均完成天数</div>
+                        <div class="metric-value" id="avgTasksPerStudent">1.8</div>
+                        <div class="metric-label">人均任务数</div>
                     </div>
                     <div class="metric-footer">
                         <div class="metric-detail">
-                            <span class="detail-label">最快完成</span>
-                            <span class="detail-value">2天</span>
+                            <span class="detail-label">最高任务数</span>
+                            <span class="detail-value">4</span>
                         </div>
                         <div class="metric-detail">
-                            <span class="detail-label">准时率</span>
-                            <span class="detail-value">92%</span>
+                            <span class="detail-label">最低任务数</span>
+                            <span class="detail-value">1</span>
                         </div>
                         <div class="metric-detail">
-                            <span class="detail-label">延期任务</span>
-                            <span class="detail-value">3</span>
+                            <span class="detail-label">中位数</span>
+                            <span class="detail-value">2</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="metric-card">
+                    <div class="metric-header">
+                        <div class="metric-icon" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="metric-trend up">
+                            <i class="fas fa-arrow-up"></i>
+                            6%
+                        </div>
+                    </div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="taskStandardRate">28</div>
+                        <div class="metric-label">任务达标博士生</div>
+                    </div>
+                    <div class="metric-footer">
+                        <div class="metric-detail">
+                            <span class="detail-label">达标率</span>
+                            <span class="detail-value">58.3%</span>
+                        </div>
+                        <div class="metric-detail">
+                            <span class="detail-label">未达标</span>
+                            <span class="detail-value">8</span>
+                        </div>
+                        <div class="metric-detail">
+                            <span class="detail-label">达标要求</span>
+                            <span class="detail-value">≥1个任务</span>
                         </div>
                     </div>
                 </div>
@@ -260,7 +260,39 @@
             
             <!-- 图表分析区域 -->
             <div class="charts-section">
-                <!-- 第一行：两个主要图表 -->
+                <!-- 第一行：博士生任务领取情况 -->
+                <div class="chart-row">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">博士生任务领取分布</h3>
+                            <div class="chart-legend" id="assignmentLegend">
+                                <!-- 图例将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="assignmentChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">各年级任务领取情况</h3>
+                            <div class="chart-actions">
+                                <button class="chart-btn active" data-type="count" onclick="changeGradeChartType('count')">
+                                    任务数
+                                </button>
+                                <button class="chart-btn" data-type="percentage" onclick="changeGradeChartType('percentage')">
+                                    领取率
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="gradeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 第二行：任务类型和未领取学生分析 -->
                 <div class="chart-row">
                     <div class="chart-card">
                         <div class="chart-header">
@@ -276,61 +308,41 @@
                     
                     <div class="chart-card">
                         <div class="chart-header">
-                            <h3 class="chart-title">任务状态趋势</h3>
+                            <h3 class="chart-title">未领取任务学生分析</h3>
                             <div class="chart-actions">
-                                <button class="chart-btn active" data-type="count" onclick="changeChartType('count')">
-                                    任务数
+                                <button class="chart-btn active" data-analysis="grade" onclick="changeUnassignedAnalysis('grade')">
+                                    年级分布
+                                </button>
+                                <button class="chart-btn" data-analysis="admission" onclick="changeUnassignedAnalysis('admission')">
+                                    培养模式分布
                                 </button>
                             </div>
                         </div>
                         <div class="chart-container">
-                            <canvas id="taskTrendChart"></canvas>
+                            <canvas id="unassignedChart"></canvas>
                         </div>
                     </div>
                 </div>
                 
-                <!-- 第二行：三个次要图表 -->
+                <!-- 第三行：时间趋势 -->
                 <div class="chart-row">
-                    <div class="chart-card">
+                    <div class="chart-card full-width">
                         <div class="chart-header">
-                            <h3 class="chart-title">学院任务分布</h3>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="departmentChart"></canvas>
-                        </div>
-                    </div>
-                    
-                    <div class="chart-card">
-                        <div class="chart-header">
-                            <h3 class="chart-title">月度任务统计</h3>
+                            <h3 class="chart-title">任务领取时间趋势</h3>
                             <div class="chart-actions">
-                                <button class="chart-btn active" data-period="6months" onclick="changeMonthPeriod('6months')">
+                                <button class="chart-btn active" data-period="6months" onclick="changeTrendPeriod('6months')">
                                     近6月
                                 </button>
-                                <button class="chart-btn" data-period="12months" onclick="changeMonthPeriod('12months')">
+                                <button class="chart-btn" data-period="12months" onclick="changeTrendPeriod('12months')">
                                     近12月
                                 </button>
-                            </div>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="monthlyTaskChart"></canvas>
-                        </div>
-                    </div>
-                    
-                    <div class="chart-card">
-                        <div class="chart-header">
-                            <h3 class="chart-title">博士生任务排名</h3>
-                            <div class="chart-actions">
-                                <button class="chart-btn active" data-rank="tasks" onclick="changeRankType('tasks')">
-                                    任务数
-                                </button>
-                                <button class="chart-btn" data-rank="stipend" onclick="changeRankType('stipend')">
-                                    津贴额
+                                <button class="chart-btn" data-period="academic" onclick="changeTrendPeriod('academic')">
+                                    本学年
                                 </button>
                             </div>
                         </div>
                         <div class="chart-container">
-                            <canvas id="studentRankChart"></canvas>
+                            <canvas id="trendChart"></canvas>
                         </div>
                     </div>
                 </div>
@@ -340,8 +352,8 @@
             <div class="data-tables">
                 <div class="table-section">
                     <div class="section-header">
-                        <h3 class="section-title">任务类型详细统计</h3>
-                        <button class="btn-secondary" onclick="exportTaskTypeData()">
+                        <h3 class="section-title">未领取任务博士生名单</h3>
+                        <button class="btn-secondary" onclick="exportUnassignedData()">
                             <i class="fas fa-download"></i>
                             导出数据
                         </button>
@@ -350,16 +362,14 @@
                         <table class="stats-table">
                             <thead>
                                 <tr>
-                                    <th>任务类型</th>
-                                    <th>任务数量</th>
-                                    <th>占比</th>
-                                    <th>总津贴</th>
-                                    <th>平均津贴</th>
-                                    <th>平均完成天数</th>
-                                    <th>完成率</th>
+                                    <th>学号</th>
+                                    <th>姓名</th>
+                                    <th>年级</th>
+                                    <th>培养模式</th>
+                                    <th>操作</th>
                                 </tr>
                             </thead>
-                            <tbody id="taskTypeTable">
+                            <tbody id="unassignedStudentsTable">
                                 <!-- 表格数据将通过JavaScript动态生成 -->
                             </tbody>
                         </table>
@@ -368,8 +378,8 @@
                 
                 <div class="table-section">
                     <div class="section-header">
-                        <h3 class="section-title">博士生任务统计</h3>
-                        <button class="btn-secondary" onclick="exportStudentData()">
+                        <h3 class="section-title">任务达标博士生列表</h3>
+                        <button class="btn-secondary" onclick="exportStandardData()">
                             <i class="fas fa-download"></i>
                             导出数据
                         </button>
@@ -378,17 +388,16 @@
                         <table class="stats-table">
                             <thead>
                                 <tr>
-                                    <th>博士生</th>
-                                    <th>学院</th>
-                                    <th>总任务数</th>
-                                    <th>已完成</th>
-                                    <th>进行中</th>
-                                    <th>总津贴</th>
-                                    <th>任务完成率</th>
-                                    <th>平均评分</th>
+                                    <th>学号</th>
+                                    <th>姓名</th>
+                                    <th>年级</th>
+                                    <th>培养模式</th>
+                                    <th>已领取任务数</th>
+                                    <th>已完成任务数</th>
+                                    <th>任务状态</th>
                                 </tr>
                             </thead>
-                            <tbody id="studentStatsTable">
+                            <tbody id="standardStudentsTable">
                                 <!-- 表格数据将通过JavaScript动态生成 -->
                             </tbody>
                         </table>

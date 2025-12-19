@@ -1,805 +1,27 @@
-// js/stats.js - 统计分析JavaScript
+// js/stats.js - 统计分析JavaScript（信息管理系博士生任务领取分析）
 
-class StatsManager {
-    constructor() {
-        this.currentPeriod = 'month';
-        this.chartType = 'count';
-        this.monthPeriod = '6months';
-        this.rankType = 'tasks';
-        this.init();
-    }
-    
-    init() {
-        console.log('统计分析页面初始化');
-        
-        try {
-            // 检查登录状态
-            if (!this.checkAuth()) {
-                return;
-            }
-            
-            // 绑定事件
-            this.bindEvents();
-            
-            // 初始化通知系统
-            this.initNotificationSystem();
-            
-            // 加载数据
-            this.loadStatsData();
-            
-            // 初始化图表
-            this.initCharts();
-            
-            // 渲染表格数据
-            this.renderTables();
-            
-            console.log('统计分析页面初始化完成');
-            
-        } catch (error) {
-            console.error('统计分析页面初始化失败:', error);
-            this.showError('页面初始化失败，请刷新重试');
-        }
-    }
-    
-    checkAuth() {
-        try {
-            const userData = localStorage.getItem('docim_user');
-            if (!userData) {
-                console.warn('用户未登录，跳转到登录页');
-                window.location.href = 'index.html';
-                return false;
-            }
-            
-            
-            return true;
-            
-        } catch (error) {
-            console.error('认证检查失败:', error);
-            return false;
-        }
-    }
-    
-    initNotificationSystem() {
-        // 确保通知系统已初始化
-        if (!window.notificationSystem) {
-            window.notificationSystem = new NotificationSystem();
-        }
-        
-        // 更新通知计数
-        this.updateNotificationCount();
-    }
-    
-    bindEvents() {
-        console.log('绑定统计分析事件...');
-        
-        // 时间周期选择器
-        document.querySelectorAll('.period-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-                this.currentPeriod = e.target.dataset.period;
-                this.updateStats();
-            });
-        });
-        
-        // 图表类型切换
-        document.querySelectorAll('.chart-btn[data-type]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const parent = e.target.closest('.chart-actions');
-                if (parent) {
-                    parent.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
-                }
-                e.target.classList.add('active');
-                this.chartType = e.target.dataset.type;
-                this.updateTaskTrendChart();
-            });
-        });
-        
-        // 月度周期切换
-        document.querySelectorAll('.chart-btn[data-period]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const parent = e.target.closest('.chart-actions');
-                if (parent) {
-                    parent.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
-                }
-                e.target.classList.add('active');
-                this.monthPeriod = e.target.dataset.period;
-                this.updateMonthlyTaskChart();
-            });
-        });
-        
-        // 排名类型切换
-        document.querySelectorAll('.chart-btn[data-rank]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const parent = e.target.closest('.chart-actions');
-                if (parent) {
-                    parent.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
-                }
-                e.target.classList.add('active');
-                this.rankType = e.target.dataset.rank;
-                this.updateStudentRankChart();
-            });
-        });
-    }
-    
-    loadStatsData() {
-        console.log('加载统计数据...');
-        
-        // 模拟统计数据
-        this.statsData = {
-            // 任务类型分布数据
-            taskTypes: [
-                { type: '课程助教', count: 18, percentage: 40, totalStipend: '¥12,600', avgStipend: '¥700', avgDays: 5.2, completionRate: 94 },
-                { type: '论文指导', count: 12, percentage: 26.7, totalStipend: '¥9,600', avgStipend: '¥800', avgDays: 8.5, completionRate: 91 },
-                { type: '实验室管理', count: 8, percentage: 17.8, totalStipend: '¥6,400', avgStipend: '¥800', avgDays: 15.3, completionRate: 87 },
-                { type: '行政协助', count: 5, percentage: 11.1, totalStipend: '¥3,000', avgStipend: '¥600', avgDays: 3.8, completionRate: 96 },
-                { type: '科研协助', count: 2, percentage: 4.4, totalStipend: '¥800', avgStipend: '¥400', avgDays: 12.5, completionRate: 90 }
-            ],
-            
-            // 任务趋势数据
-            taskTrends: {
-                months: ['9月', '10月', '11月', '12月', '1月', '2月'],
-                counts: [6, 8, 9, 12, 7, 3],
-                stipends: [4200, 5600, 6300, 8400, 4900, 2100]
-            },
-            
-            // 学院分布数据
-            departmentStats: [
-                { department: '计算机学院', count: 15, percentage: 33.3 },
-                { department: '电子信息学院', count: 10, percentage: 22.2 },
-                { department: '自动化学院', count: 8, percentage: 17.8 },
-                { department: '管理学院', count: 7, percentage: 15.6 },
-                { department: '人工智能学院', count: 5, percentage: 11.1 }
-            ],
-            
-            // 月度任务数据
-            monthlyStats: {
-                last6Months: {
-                    months: ['9月', '10月', '11月', '12月', '1月', '2月'],
-                    tasks: [6, 8, 9, 12, 7, 3],
-                    completed: [5, 7, 8, 11, 6, 2],
-                    stipends: [4200, 5600, 6300, 8400, 4900, 2100]
-                },
-                last12Months: {
-                    months: ['去年3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月', '1月', '2月'],
-                    tasks: [4, 5, 6, 7, 6, 5, 6, 8, 9, 12, 7, 3],
-                    completed: [3, 4, 5, 6, 5, 4, 5, 7, 8, 11, 6, 2],
-                    stipends: [2800, 3500, 4200, 4900, 4200, 3500, 4200, 5600, 6300, 8400, 4900, 2100]
-                }
-            },
-            
-            // 博士生排名数据
-            studentRankings: {
-                byTasks: [
-                    { name: '张三博士', tasks: 8, stipend: '¥5,600', department: '计算机学院' },
-                    { name: '李四博士', tasks: 6, stipend: '¥4,800', department: '电子信息学院' },
-                    { name: '王五博士', tasks: 5, stipend: '¥3,500', department: '自动化学院' },
-                    { name: '赵六博士', tasks: 4, stipend: '¥3,200', department: '管理学院' },
-                    { name: '孙七博士', tasks: 3, stipend: '¥2,400', department: '计算机学院' }
-                ],
-                byStipend: [
-                    { name: '李四博士', tasks: 6, stipend: '¥4,800', department: '电子信息学院' },
-                    { name: '张三博士', tasks: 8, stipend: '¥5,600', department: '计算机学院' },
-                    { name: '王五博士', tasks: 5, stipend: '¥3,500', department: '自动化学院' },
-                    { name: '赵六博士', tasks: 4, stipend: '¥3,200', department: '管理学院' },
-                    { name: '周八博士', tasks: 2, stipend: '¥1,600', department: '人工智能学院' }
-                ]
-            },
-            
-            // 博士生详细统计
-            studentStats: [
-                { name: '张三博士', department: '计算机学院', totalTasks: 8, completed: 6, inProgress: 2, totalStipend: '¥5,600', completionRate: 85, avgRating: 4.8 },
-                { name: '李四博士', department: '电子信息学院', totalTasks: 12, completed: 11, inProgress: 1, totalStipend: '¥8,400', completionRate: 92, avgRating: 4.9 },
-                { name: '王五博士', department: '自动化学院', totalTasks: 5, completed: 3, inProgress: 2, totalStipend: '¥3,500', completionRate: 75, avgRating: 4.5 },
-                { name: '赵六博士', department: '管理学院', totalTasks: 7, completed: 6, inProgress: 1, totalStipend: '¥4,900', completionRate: 86, avgRating: 4.7 },
-                { name: '孙七博士', department: '计算机学院', totalTasks: 4, completed: 3, inProgress: 1, totalStipend: '¥2,800', completionRate: 80, avgRating: 4.6 },
-                { name: '周八博士', department: '人工智能学院', totalTasks: 2, completed: 2, inProgress: 0, totalStipend: '¥1,600', completionRate: 100, avgRating: 5.0 },
-                { name: '吴九博士', department: '电子信息学院', totalTasks: 3, completed: 2, inProgress: 1, totalStipend: '¥2,100', completionRate: 67, avgRating: 4.4 },
-                { name: '郑十博士', department: '自动化学院', totalTasks: 4, completed: 3, inProgress: 1, totalStipend: '¥2,800', completionRate: 75, avgRating: 4.5 }
-            ]
-        };
-        
-        this.updateStats();
-    }
-    
-    updateStats() {
-        console.log('更新统计数据，周期:', this.currentPeriod);
-        
-        // 根据当前周期更新数据
-        let totalTasks = 45;
-        let activeStudents = 12;
-        let totalStipend = '¥32,400';
-        let avgCompletionTime = 4.2;
-        
-        // 这里可以根据不同的时间周期计算不同的统计数据
-        switch(this.currentPeriod) {
-            case 'month':
-                totalTasks = 45;
-                activeStudents = 12;
-                totalStipend = '¥32,400';
-                avgCompletionTime = 4.2;
-                break;
-            case 'quarter':
-                totalTasks = 135;
-                activeStudents = 15;
-                totalStipend = '¥97,200';
-                avgCompletionTime = 4.5;
-                break;
-            case 'year':
-                totalTasks = 540;
-                activeStudents = 18;
-                totalStipend = '¥388,800';
-                avgCompletionTime = 4.8;
-                break;
-        }
-        
-        // 更新关键指标显示
-        document.getElementById('totalTasks').textContent = totalTasks;
-        document.getElementById('activeStudents').textContent = activeStudents;
-        document.getElementById('totalStipend').textContent = totalStipend;
-        document.getElementById('avgCompletionTime').textContent = avgCompletionTime + '天';
-        
-        // 更新图表数据
-        this.updateCharts();
-    }
-    
-    initCharts() {
-        console.log('初始化图表...');
-        
-        // 初始化任务类型分布图（饼图）
-        this.initTaskTypeChart();
-        
-        // 初始化任务趋势图（折线图）
-        this.initTaskTrendChart();
-        
-        // 初始化学院分布图（柱状图）
-        this.initDepartmentChart();
-        
-        // 初始化月度任务统计图（柱状图）
-        this.initMonthlyTaskChart();
-        
-        // 初始化博士生排名图（柱状图）
-        this.initStudentRankChart();
-    }
-    
-    initTaskTypeChart() {
-        const ctx = document.getElementById('taskTypeChart').getContext('2d');
-        
-        const data = {
-            labels: this.statsData.taskTypes.map(item => item.type),
-            datasets: [{
-                data: this.statsData.taskTypes.map(item => item.count),
-                backgroundColor: [
-                    'rgba(52, 152, 219, 0.8)',
-                    'rgba(155, 89, 182, 0.8)',
-                    'rgba(46, 204, 113, 0.8)',
-                    'rgba(241, 196, 15, 0.8)',
-                    'rgba(231, 76, 60, 0.8)'
-                ],
-                borderColor: [
-                    'rgb(52, 152, 219)',
-                    'rgb(155, 89, 182)',
-                    'rgb(46, 204, 113)',
-                    'rgb(241, 196, 15)',
-                    'rgb(231, 76, 60)'
-                ],
-                borderWidth: 1,
-                hoverOffset: 15
-            }]
-        };
-        
-        const config = {
-            type: 'pie',
-            data: data,
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const label = context.label || '';
-                                const value = context.parsed;
-                                const percentage = Math.round((value / context.dataset.data.reduce((a, b) => a + b, 0)) * 100);
-                                return `${label}: ${value} 个 (${percentage}%)`;
-                            }
-                        }
-                    }
-                }
-            }
-        };
-        
-        this.taskTypeChart = new Chart(ctx, config);
-        
-        // 更新图例
-        this.updateTaskTypeLegend();
-    }
-    
-    updateTaskTypeLegend() {
-        const legend = document.getElementById('taskTypeLegend');
-        if (!legend) return;
-        
-        const colors = [
-            'rgb(52, 152, 219)',
-            'rgb(155, 89, 182)',
-            'rgb(46, 204, 113)',
-            'rgb(241, 196, 15)',
-            'rgb(231, 76, 60)'
-        ];
-        
-        legend.innerHTML = this.statsData.taskTypes.map((item, index) => `
-            <div class="legend-item">
-                <span class="legend-color" style="background-color: ${colors[index]}"></span>
-                <span>${item.type}</span>
-            </div>
-        `).join('');
-    }
-    
-    initTaskTrendChart() {
-        const ctx = document.getElementById('taskTrendChart').getContext('2d');
-        
-        const data = {
-            labels: this.statsData.taskTrends.months,
-            datasets: [{
-                label: '任务数',
-                data: this.statsData.taskTrends.counts,
-                borderColor: 'rgb(52, 152, 219)',
-                backgroundColor: 'rgba(52, 152, 219, 0.1)',
-                tension: 0.3,
-                fill: true
-            }, {
-                label: '津贴额',
-                data: this.statsData.taskTrends.stipends.map(s => s / 100),
-                borderColor: 'rgb(155, 89, 182)',
-                backgroundColor: 'rgba(155, 89, 182, 0.1)',
-                tension: 0.3,
-                fill: true,
-                hidden: true
-            }]
-        };
-        
-        const config = {
-            type: 'line',
-            data: data,
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                let label = context.dataset.label || '';
-                                if (label) {
-                                    label += ': ';
-                                }
-                                if (context.datasetIndex === 0) {
-                                    label += context.parsed.y + ' 个';
-                                } else {
-                                    label += '¥' + (context.parsed.y * 100).toLocaleString();
-                                }
-                                return label;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value, index, values) {
-                                if (this.chart.config.data.datasets[0].hidden) {
-                                    return '¥' + (value * 100).toLocaleString();
-                                } else {
-                                    return value + ' 个';
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        };
-        
-        this.taskTrendChart = new Chart(ctx, config);
-    }
-    
-    updateTaskTrendChart() {
-        if (!this.taskTrendChart) return;
-        
-        // 显示/隐藏数据集
-        if (this.chartType === 'count') {
-            this.taskTrendChart.data.datasets[0].hidden = false;
-            this.taskTrendChart.data.datasets[1].hidden = true;
-        } else {
-            this.taskTrendChart.data.datasets[0].hidden = true;
-            this.taskTrendChart.data.datasets[1].hidden = false;
-        }
-        
-        // 更新Y轴标签
-        this.taskTrendChart.options.scales.y.ticks.callback = function(value, index, values) {
-            if (this.chart.config.data.datasets[0].hidden) {
-                return '¥' + (value * 100).toLocaleString();
-            } else {
-                return value + ' 个';
-            }
-        };
-        
-        this.taskTrendChart.update();
-    }
-    
-    initDepartmentChart() {
-        const ctx = document.getElementById('departmentChart').getContext('2d');
-        
-        const data = {
-            labels: this.statsData.departmentStats.map(item => item.department),
-            datasets: [{
-                label: '任务数量',
-                data: this.statsData.departmentStats.map(item => item.count),
-                backgroundColor: 'rgba(52, 152, 219, 0.8)',
-                borderColor: 'rgb(52, 152, 219)',
-                borderWidth: 1
-            }]
-        };
-        
-        const config = {
-            type: 'bar',
-            data: data,
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const count = context.parsed.y;
-                                const percentage = Math.round((count / context.dataset.data.reduce((a, b) => a + b, 0)) * 100);
-                                return `任务数: ${count} 个 (${percentage}%)`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                return value + ' 个';
-                            }
-                        }
-                    }
-                }
-            }
-        };
-        
-        this.departmentChart = new Chart(ctx, config);
-    }
-    
-    initMonthlyTaskChart() {
-        const ctx = document.getElementById('monthlyTaskChart').getContext('2d');
-        
-        const monthlyData = this.monthPeriod === '6months' 
-            ? this.statsData.monthlyStats.last6Months
-            : this.statsData.monthlyStats.last12Months;
-        
-        const data = {
-            labels: monthlyData.months,
-            datasets: [{
-                label: '总任务数',
-                data: monthlyData.tasks,
-                backgroundColor: 'rgba(52, 152, 219, 0.8)',
-                borderColor: 'rgb(52, 152, 219)',
-                borderWidth: 1
-            }, {
-                label: '已完成',
-                data: monthlyData.completed,
-                backgroundColor: 'rgba(46, 204, 113, 0.8)',
-                borderColor: 'rgb(46, 204, 113)',
-                borderWidth: 1
-            }]
-        };
-        
-        const config = {
-            type: 'bar',
-            data: data,
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                return context.dataset.label + ': ' + context.parsed.y + ' 个';
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                return value + ' 个';
-                            }
-                        }
-                    }
-                }
-            }
-        };
-        
-        this.monthlyTaskChart = new Chart(ctx, config);
-    }
-    
-    updateMonthlyTaskChart() {
-        if (!this.monthlyTaskChart) return;
-        
-        const monthlyData = this.monthPeriod === '6months' 
-            ? this.statsData.monthlyStats.last6Months
-            : this.statsData.monthlyStats.last12Months;
-        
-        this.monthlyTaskChart.data.labels = monthlyData.months;
-        this.monthlyTaskChart.data.datasets[0].data = monthlyData.tasks;
-        this.monthlyTaskChart.data.datasets[1].data = monthlyData.completed;
-        
-        this.monthlyTaskChart.update();
-    }
-    
-    initStudentRankChart() {
-        const ctx = document.getElementById('studentRankChart').getContext('2d');
-        
-        const rankingData = this.rankType === 'tasks' 
-            ? this.statsData.studentRankings.byTasks
-            : this.statsData.studentRankings.byStipend;
-        
-        const data = {
-            labels: rankingData.map(item => item.name.split(' ')[0]),
-            datasets: [{
-                label: this.rankType === 'tasks' ? '任务数' : '津贴额',
-                data: this.rankType === 'tasks' 
-                    ? rankingData.map(item => item.tasks)
-                    : rankingData.map(item => parseFloat(item.stipend.replace('¥', '').replace(',', '')) / 100),
-                backgroundColor: 'rgba(155, 89, 182, 0.8)',
-                borderColor: 'rgb(155, 89, 182)',
-                borderWidth: 1
-            }]
-        };
-        
-        const config = {
-            type: 'bar',
-            data: data,
-            options: {
-                indexAxis: 'y',
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                if (this.chart.config.data.datasets[0].label === '任务数') {
-                                    return `任务数: ${context.parsed.x} 个`;
-                                } else {
-                                    return `津贴额: ¥${(context.parsed.x * 100).toLocaleString()}`;
-                                }
-                            },
-                            afterLabel: function(context) {
-                                const index = context.dataIndex;
-                                const student = rankingData[index];
-                                return `学院: ${student.department}`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                if (this.chart.config.data.datasets[0].label === '任务数') {
-                                    return value + ' 个';
-                                } else {
-                                    return '¥' + (value * 100).toLocaleString();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        };
-        
-        this.studentRankChart = new Chart(ctx, config);
-    }
-    
-    updateStudentRankChart() {
-        if (!this.studentRankChart) return;
-        
-        const rankingData = this.rankType === 'tasks' 
-            ? this.statsData.studentRankings.byTasks
-            : this.statsData.studentRankings.byStipend;
-        
-        this.studentRankChart.data.labels = rankingData.map(item => item.name.split(' ')[0]);
-        
-        if (this.rankType === 'tasks') {
-            this.studentRankChart.data.datasets[0].label = '任务数';
-            this.studentRankChart.data.datasets[0].data = rankingData.map(item => item.tasks);
-        } else {
-            this.studentRankChart.data.datasets[0].label = '津贴额';
-            this.studentRankChart.data.datasets[0].data = rankingData.map(item => 
-                parseFloat(item.stipend.replace('¥', '').replace(',', '')) / 100
-            );
-        }
-        
-        this.studentRankChart.options.scales.x.ticks.callback = function(value) {
-            if (this.chart.config.data.datasets[0].label === '任务数') {
-                return value + ' 个';
-            } else {
-                return '¥' + (value * 100).toLocaleString();
-            }
-        };
-        
-        this.studentRankChart.update();
-    }
-    
-    updateCharts() {
-        // 更新所有图表
-        if (this.taskTypeChart) this.taskTypeChart.update();
-        if (this.taskTrendChart) this.updateTaskTrendChart();
-        if (this.departmentChart) this.departmentChart.update();
-        if (this.monthlyTaskChart) this.updateMonthlyTaskChart();
-        if (this.studentRankChart) this.updateStudentRankChart();
-    }
-    
-    renderTables() {
-        this.renderTaskTypeTable();
-        this.renderStudentStatsTable();
-    }
-    
-    renderTaskTypeTable() {
-        const tbody = document.getElementById('taskTypeTable');
-        if (!tbody) return;
-        
-        tbody.innerHTML = this.statsData.taskTypes.map(item => `
-            <tr>
-                <td class="number-cell">${item.type}</td>
-                <td class="number-cell">${item.count}</td>
-                <td class="number-cell">${item.percentage}%</td>
-                <td class="number-cell">${item.totalStipend}</td>
-                <td class="number-cell">${item.avgStipend}</td>
-                <td class="number-cell">${item.avgDays}天</td>
-                <td>
-                    <span class="percentage-cell ${this.getCompletionRateClass(item.completionRate)}">
-                        ${item.completionRate}%
-                    </span>
-                </td>
-            </tr>
-        `).join('');
-    }
-    
-    renderStudentStatsTable() {
-        const tbody = document.getElementById('studentStatsTable');
-        if (!tbody) return;
-        
-        tbody.innerHTML = this.statsData.studentStats.map(student => `
-            <tr>
-                <td>${student.name}</td>
-                <td>${student.department}</td>
-                <td class="number-cell">${student.totalTasks}</td>
-                <td class="number-cell">${student.completed}</td>
-                <td class="number-cell">${student.inProgress}</td>
-                <td class="number-cell">${student.totalStipend}</td>
-                <td>
-                    <span class="percentage-cell ${this.getCompletionRateClass(student.completionRate)}">
-                        ${student.completionRate}%
-                    </span>
-                </td>
-                <td class="number-cell">${student.avgRating.toFixed(1)}</td>
-            </tr>
-        `).join('');
-    }
-    
-    getCompletionRateClass(rate) {
-        if (rate >= 90) return 'percentage-high';
-        if (rate >= 70) return 'percentage-medium';
-        return 'percentage-low';
-    }
-    
-    updateUI() {
-        this.updateNotificationCount();
-    }
-    
-    updateNotificationCount() {
-        if (window.notificationSystem) {
-            const unreadCount = window.notificationSystem.notifications.filter(n => !n.read).length;
-            document.getElementById('notificationCount').textContent = unreadCount;
-            document.getElementById('sidebarNotificationCount').textContent = unreadCount;
-        }
-    }
-    
-    // 公共方法供全局调用
-    changePeriod(period) {
-        this.currentPeriod = period;
-        this.updateStats();
-    }
-    
-    changeChartType(type) {
-        this.chartType = type;
-        this.updateTaskTrendChart();
-    }
-    
-    changeMonthPeriod(period) {
-        this.monthPeriod = period;
-        this.updateMonthlyTaskChart();
-    }
-    
-    changeRankType(type) {
-        this.rankType = type;
-        this.updateStudentRankChart();
-    }
-    
-    refreshStats() {
-        this.showToast('统计数据已刷新', 'success');
-        this.loadStatsData();
-    }
-    
-    exportReport() {
-        this.showToast('报表导出功能开发中...', 'info');
-    }
-    
-    exportTaskTypeData() {
-        this.showToast('任务类型数据导出成功', 'success');
-    }
-    
-    exportStudentData() {
-        this.showToast('博士生统计数据导出成功', 'success');
-    }
-    
-    showToast(message, type) {
-        if (window.notificationSystem) {
-            window.notificationSystem.showToast(message, type);
-        } else {
-            alert(message);
-        }
-    }
-    
-    showError(message) {
-        alert(message);
-    }
-}
-
-// 全局函数供HTML调用
+// 定义全局函数供HTML调用
 function changePeriod(period) {
     if (window.statsManager) {
         window.statsManager.changePeriod(period);
     }
 }
 
-function changeChartType(type) {
+function changeGradeChartType(type) {
     if (window.statsManager) {
-        window.statsManager.changeChartType(type);
+        window.statsManager.changeGradeChartType(type);
     }
 }
 
-function changeMonthPeriod(period) {
+function changeUnassignedAnalysis(analysis) {
     if (window.statsManager) {
-        window.statsManager.changeMonthPeriod(period);
+        window.statsManager.changeUnassignedAnalysis(analysis);
     }
 }
 
-function changeRankType(type) {
+function changeTrendPeriod(period) {
     if (window.statsManager) {
-        window.statsManager.changeRankType(type);
+        window.statsManager.changeTrendPeriod(period);
     }
 }
 
@@ -815,15 +37,21 @@ function exportReport() {
     }
 }
 
-function exportTaskTypeData() {
+function exportUnassignedData() {
     if (window.statsManager) {
-        window.statsManager.exportTaskTypeData();
+        window.statsManager.exportUnassignedData();
     }
 }
 
-function exportStudentData() {
+function exportStandardData() {
     if (window.statsManager) {
-        window.statsManager.exportStudentData();
+        window.statsManager.exportStandardData();
+    }
+}
+
+function assignTask(studentId) {
+    if (window.statsManager) {
+        window.statsManager.assignTask(studentId);
     }
 }
 
@@ -834,15 +62,885 @@ function logout() {
     }
 }
 
+// 主类定义
+class StatsManager {
+    constructor() {
+        this.currentPeriod = 'month';
+        this.gradeChartType = 'count';
+        this.unassignedAnalysis = 'grade';
+        this.trendPeriod = '6months';
+        
+        // 图表实例变量
+        this.assignmentChart = null;
+        this.gradeChart = null;
+        this.taskTypeChart = null;
+        this.unassignedChart = null;
+        this.trendChart = null;
+        
+        this.statsData = null;
+        this.init();
+    }
+    
+    init() {
+        console.log('信息管理系博士生任务领取分析页面初始化');
+        
+        try {
+            // 检查登录状态
+            if (!this.checkAuth()) {
+                return;
+            }
+            
+            // 加载数据
+            this.loadStatsData();
+            
+            // 绑定事件
+            this.bindEvents();
+            
+            // 初始化图表
+            this.initCharts();
+            
+            // 渲染表格数据
+            this.renderTables();
+            
+            // 更新UI
+            this.updateUI();
+            
+            console.log('统计分析页面初始化完成');
+            
+        } catch (error) {
+            console.error('统计分析页面初始化失败:', error);
+            this.showError('页面初始化失败，请刷新重试');
+        }
+    }
+    
+    checkAuth() {
+        try {
+            // 简单的认证检查，可以根据实际需求修改
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true' || 
+                              localStorage.getItem('docim_user') !== null;
+            
+            if (!isLoggedIn) {
+                console.warn('用户未登录，跳转到登录页');
+                window.location.href = 'index.html';
+                return false;
+            }
+            
+            return true;
+            
+        } catch (error) {
+            console.error('认证检查失败:', error);
+            return false;
+        }
+    }
+    
+    bindEvents() {
+        console.log('绑定统计分析事件...');
+        
+        try {
+            // 时间周期选择器
+            const periodButtons = document.querySelectorAll('.period-btn');
+            if (periodButtons) {
+                periodButtons.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const period = e.target.getAttribute('data-period');
+                        if (period) {
+                            this.changePeriod(period);
+                        }
+                    });
+                });
+            }
+            
+            // 图表类型切换按钮
+            const chartButtons = document.querySelectorAll('.chart-btn');
+            if (chartButtons) {
+                chartButtons.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const type = e.target.getAttribute('data-type');
+                        const analysis = e.target.getAttribute('data-analysis');
+                        const period = e.target.getAttribute('data-period');
+                        
+                        if (type) {
+                            this.changeGradeChartType(type);
+                        } else if (analysis) {
+                            this.changeUnassignedAnalysis(analysis);
+                        } else if (period) {
+                            this.changeTrendPeriod(period);
+                        }
+                    });
+                });
+            }
+            
+            // 刷新按钮
+            const refreshBtn = document.querySelector('[onclick="refreshStats()"]');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.refreshStats();
+                });
+            }
+            
+        } catch (error) {
+            console.error('绑定事件失败:', error);
+        }
+    }
+    
+    loadStatsData() {
+        console.log('加载信息管理系博士生任务领取统计数据...');
+        
+        // 信息管理系博士生任务领取统计数据
+        this.statsData = {
+            // 基本统计数据（使用整数）
+            totalStudents: 48,
+            assignedStudents: 36,
+            unassignedStudents: 12,
+            assignedTasks: 65,
+            completedTasks: 52,
+            inProgressTasks: 10,
+            pendingTasks: 3,
+            standardStudents: 28,
+            
+            // 博士生任务领取分布
+            assignmentDistribution: [
+                { type: '已领取任务', count: 36, percentage: 75, color: '#2ecc71' },
+                { type: '未领取任务', count: 12, percentage: 25, color: '#e74c3c' }
+            ],
+            
+            // 各年级统计（使用整数）
+            gradeStats: [
+                { grade: '2024级', total: 12, assigned: 10, unassigned: 2, tasks: 18, avgTasks: 1.5 },
+                { grade: '2023级', total: 15, assigned: 12, unassigned: 3, tasks: 22, avgTasks: 1.5 },
+                { grade: '2022级', total: 10, assigned: 8, unassigned: 2, tasks: 15, avgTasks: 1.5 },
+                { grade: '2021级', total: 8, assigned: 5, unassigned: 3, tasks: 8, avgTasks: 1.0 },
+                { grade: '2020级', total: 3, assigned: 1, unassigned: 2, tasks: 1, avgTasks: 1.0 }
+            ],
+            
+            // 任务类型分布
+            taskTypeDistribution: [
+                { type: '课程助教', count: 28, percentage: 43.1, color: '#3498db' },
+                { type: '论文指导', count: 18, percentage: 27.7, color: '#9b59b6' },
+                { type: '实验室管理', count: 10, percentage: 15.4, color: '#2ecc71' },
+                { type: '行政协助', count: 5, percentage: 7.7, color: '#f1c40f' },
+                { type: '科研协助', count: 4, percentage: 6.2, color: '#e74c3c' }
+            ],
+            
+            // 未领取学生年级分布
+            unassignedByGrade: [
+                { grade: '2024级', count: 2, percentage: 16.7, color: '#3498db' },
+                { grade: '2023级', count: 3, percentage: 25.0, color: '#2ecc71' },
+                { grade: '2022级', count: 2, percentage: 16.7, color: '#9b59b6' },
+                { grade: '2021级', count: 3, percentage: 25.0, color: '#f1c40f' },
+                { grade: '2020级', count: 2, percentage: 16.7, color: '#e74c3c' }
+            ],
+            
+            // 未领取学生培养模式分布
+            unassignedByAdmission: [
+                { admission: '申请-考核制', count: 5, percentage: 41.7, color: '#3498db' },
+                { admission: '招考制', count: 4, percentage: 33.3, color: '#2ecc71' },
+                { admission: '直博生', count: 3, percentage: 25.0, color: '#9b59b6' }
+            ],
+            
+            // 时间趋势数据
+            trendData: {
+                last6Months: {
+                    months: ['9月', '10月', '11月', '12月', '1月', '2月'],
+                    assigned: [8, 10, 12, 15, 16, 20],
+                    completed: [6, 8, 10, 12, 14, 18],
+                    unassigned: [5, 4, 3, 2, 2, 1]
+                }
+            },
+            
+            // 未领取学生名单（删除未领取原因和备注字段）
+            unassignedStudents: [
+                { id: '20230001', name: '张三', grade: '2023级', admission: '申请-考核制' },
+                { id: '20230012', name: '李四', grade: '2023级', admission: '招考制' },
+                { id: '20220025', name: '王五', grade: '2022级', admission: '直博生' },
+                { id: '20230034', name: '赵六', grade: '2023级', admission: '申请-考核制' },
+                { id: '20220048', name: '孙七', grade: '2022级', admission: '招考制' },
+                { id: '20230056', name: '周八', grade: '2023级', admission: '申请-考核制' },
+                { id: '20220067', name: '吴九', grade: '2022级', admission: '直博生' },
+                { id: '20230078', name: '郑十', grade: '2023级', admission: '招考制' },
+                { id: '20220089', name: '钱一', grade: '2022级', admission: '申请-考核制' },
+                { id: '20230092', name: '刘二', grade: '2023级', admission: '招考制' },
+                { id: '20220105', name: '陈三', grade: '2022级', admission: '直博生' },
+                { id: '20230117', name: '杨四', grade: '2023级', admission: '申请-考核制' }
+            ],
+            
+            // 任务达标博士生列表
+            standardStudents: [
+                { id: '20220015', name: '张明', grade: '2022级', admission: '申请-考核制', assigned: 4, completed: 4, status: '全部完成' },
+                { id: '20220023', name: '李华', grade: '2022级', admission: '招考制', assigned: 3, completed: 3, status: '全部完成' },
+                { id: '20230007', name: '王芳', grade: '2023级', admission: '直博生', assigned: 3, completed: 3, status: '全部完成' },
+                { id: '20220031', name: '赵伟', grade: '2022级', admission: '申请-考核制', assigned: 3, completed: 2, status: '进行中' },
+                { id: '20230019', name: '刘洋', grade: '2023级', admission: '招考制', assigned: 2, completed: 2, status: '全部完成' },
+                { id: '20220042', name: '孙丽', grade: '2022级', admission: '直博生', assigned: 2, completed: 2, status: '全部完成' },
+                { id: '20230028', name: '周强', grade: '2023级', admission: '申请-考核制', assigned: 2, completed: 1, status: '进行中' },
+                { id: '20220056', name: '吴静', grade: '2022级', admission: '招考制', assigned: 2, completed: 1, status: '进行中' },
+                { id: '20230035', name: '郑磊', grade: '2023级', admission: '直博生', assigned: 1, completed: 1, status: '全部完成' },
+                { id: '20220064', name: '钱敏', grade: '2022级', admission: '申请-考核制', assigned: 1, completed: 1, status: '全部完成' }
+            ]
+        };
+        
+        this.updateStats();
+    }
+    
+    updateStats() {
+        console.log('更新统计数据，周期:', this.currentPeriod);
+        
+        try {
+            // 根据当前周期更新数据（使用整数）
+            let totalStudents = 48;
+            let assignedStudents = 36;
+            let unassignedStudents = 12;
+            let assignedTasks = 65;
+            let completedTasks = 52;
+            let inProgressTasks = 10;
+            let pendingTasks = 3;
+            let avgTasks = 1.8;
+            let assignmentRate = '75%';
+            let standardStudents = 28;
+            
+            switch(this.currentPeriod) {
+                case 'month':
+                    // 使用默认值
+                    break;
+                case 'quarter':
+                    totalStudents = 52;
+                    assignedStudents = 42;
+                    unassignedStudents = 10;
+                    assignedTasks = 85;
+                    completedTasks = 70;
+                    inProgressTasks = 12;
+                    pendingTasks = 3;
+                    avgTasks = 2.0;
+                    assignmentRate = '81%';
+                    standardStudents = 35;
+                    break;
+                case 'year':
+                    totalStudents = 68;
+                    assignedStudents = 58;
+                    unassignedStudents = 10;
+                    assignedTasks = 125;
+                    completedTasks = 105;
+                    inProgressTasks = 15;
+                    pendingTasks = 5;
+                    avgTasks = 2.1;
+                    assignmentRate = '85%';
+                    standardStudents = 52;
+                    break;
+            }
+            
+            // 更新关键指标显示
+            this.updateElementText('totalStudents', totalStudents);
+            this.updateElementText('assignedStudents', assignedStudents);
+            this.updateElementText('unassignedStudents', unassignedStudents);
+            this.updateElementText('assignmentRate', assignmentRate);
+            this.updateElementText('assignedTasks', assignedTasks);
+            this.updateElementText('completedTasks', completedTasks);
+            this.updateElementText('inProgressTasks', inProgressTasks);
+            this.updateElementText('pendingTasks', pendingTasks);
+            this.updateElementText('avgTasksPerStudent', avgTasks.toFixed(1));
+            this.updateElementText('taskStandardRate', standardStudents);
+            
+            // 更新图表数据
+            this.updateCharts();
+            
+        } catch (error) {
+            console.error('更新统计数据失败:', error);
+        }
+    }
+    
+    updateElementText(elementId, text) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            element.textContent = text;
+        }
+    }
+    
+    initCharts() {
+        console.log('初始化图表...');
+        
+        try {
+            // 初始化博士生任务领取分布图
+            this.initAssignmentChart();
+            
+            // 初始化各年级任务领取情况图
+            this.initGradeChart();
+            
+            // 初始化任务类型分布图
+            this.initTaskTypeChart();
+            
+            // 初始化未领取任务学生分析图
+            this.initUnassignedChart();
+            
+            // 初始化时间趋势图
+            this.initTrendChart();
+            
+        } catch (error) {
+            console.error('初始化图表失败:', error);
+        }
+    }
+    
+    initAssignmentChart() {
+        try {
+            const ctx = document.getElementById('assignmentChart');
+            if (!ctx) return;
+            
+            const data = {
+                labels: this.statsData.assignmentDistribution.map(item => item.type),
+                datasets: [{
+                    data: this.statsData.assignmentDistribution.map(item => item.count),
+                    backgroundColor: this.statsData.assignmentDistribution.map(item => item.color),
+                    borderColor: this.statsData.assignmentDistribution.map(item => this.adjustColor(item.color, -20)),
+                    borderWidth: 2,
+                    hoverOffset: 15
+                }]
+            };
+            
+            const config = {
+                type: 'doughnut',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value}人 (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            this.assignmentChart = new Chart(ctx.getContext('2d'), config);
+            
+            // 更新图例
+            this.updateAssignmentLegend();
+            
+        } catch (error) {
+            console.error('初始化任务领取分布图失败:', error);
+        }
+    }
+    
+    updateAssignmentLegend() {
+        try {
+            const legend = document.getElementById('assignmentLegend');
+            if (!legend) return;
+            
+            legend.innerHTML = this.statsData.assignmentDistribution.map(item => `
+                <div class="legend-item">
+                    <span class="legend-color" style="background-color: ${item.color}"></span>
+                    <span>${item.type}: ${item.count}人 (${item.percentage}%)</span>
+                </div>
+            `).join('');
+            
+        } catch (error) {
+            console.error('更新图例失败:', error);
+        }
+    }
+    
+    initGradeChart() {
+        try {
+            const ctx = document.getElementById('gradeChart');
+            if (!ctx) return;
+            
+            const data = {
+                labels: this.statsData.gradeStats.map(item => item.grade),
+                datasets: [{
+                    label: '已领取人数',
+                    data: this.statsData.gradeStats.map(item => item.assigned),
+                    backgroundColor: 'rgba(52, 152, 219, 0.8)',
+                    borderColor: 'rgb(52, 152, 219)',
+                    borderWidth: 1
+                }]
+            };
+            
+            const config = {
+                type: 'bar',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    return `已领取: ${context.parsed.y}人`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                callback: (value) => {
+                                    return value + '人';
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            this.gradeChart = new Chart(ctx.getContext('2d'), config);
+            
+        } catch (error) {
+            console.error('初始化年级图表失败:', error);
+        }
+    }
+    
+    initTaskTypeChart() {
+        try {
+            const ctx = document.getElementById('taskTypeChart');
+            if (!ctx) return;
+            
+            const data = {
+                labels: this.statsData.taskTypeDistribution.map(item => item.type),
+                datasets: [{
+                    data: this.statsData.taskTypeDistribution.map(item => item.count),
+                    backgroundColor: this.statsData.taskTypeDistribution.map(item => item.color),
+                    borderColor: this.statsData.taskTypeDistribution.map(item => this.adjustColor(item.color, -20)),
+                    borderWidth: 2
+                }]
+            };
+            
+            const config = {
+                type: 'pie',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value}个 (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            this.taskTypeChart = new Chart(ctx.getContext('2d'), config);
+            
+            // 更新图例
+            this.updateTaskTypeLegend();
+            
+        } catch (error) {
+            console.error('初始化任务类型图表失败:', error);
+        }
+    }
+    
+    updateTaskTypeLegend() {
+        try {
+            const legend = document.getElementById('taskTypeLegend');
+            if (!legend) return;
+            
+            legend.innerHTML = this.statsData.taskTypeDistribution.map(item => `
+                <div class="legend-item">
+                    <span class="legend-color" style="background-color: ${item.color}"></span>
+                    <span>${item.type}: ${item.count}个 (${item.percentage}%)</span>
+                </div>
+            `).join('');
+            
+        } catch (error) {
+            console.error('更新任务类型图例失败:', error);
+        }
+    }
+    
+    initUnassignedChart() {
+        try {
+            const ctx = document.getElementById('unassignedChart');
+            if (!ctx) return;
+            
+            const data = this.getUnassignedChartData();
+            
+            const config = {
+                type: 'bar',
+                data: data,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    return `${context.label}: ${context.parsed.x}人`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                callback: (value) => {
+                                    return value + '人';
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            this.unassignedChart = new Chart(ctx.getContext('2d'), config);
+            
+        } catch (error) {
+            console.error('初始化未领取图表失败:', error);
+        }
+    }
+    
+    getUnassignedChartData() {
+        const data = this.unassignedAnalysis === 'grade' 
+            ? this.statsData.unassignedByGrade
+            : this.statsData.unassignedByAdmission;
+        
+        return {
+            labels: data.map(item => item.grade || item.admission),
+            datasets: [{
+                data: data.map(item => item.count),
+                backgroundColor: data.map((item, index) => 
+                    item.color || this.getColorByIndex(index)
+                ),
+                borderWidth: 1
+            }]
+        };
+    }
+    
+    initTrendChart() {
+        try {
+            const ctx = document.getElementById('trendChart');
+            if (!ctx) return;
+            
+            const data = {
+                labels: this.statsData.trendData.last6Months.months,
+                datasets: [
+                    {
+                        label: '已领取人数',
+                        data: this.statsData.trendData.last6Months.assigned,
+                        borderColor: 'rgb(46, 204, 113)',
+                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: '未领取人数',
+                        data: this.statsData.trendData.last6Months.unassigned,
+                        borderColor: 'rgb(231, 76, 60)',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            };
+            
+            const config = {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    return context.dataset.label + ': ' + context.parsed.y + '人';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                callback: (value) => {
+                                    return value + '人';
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+            
+            this.trendChart = new Chart(ctx.getContext('2d'), config);
+            
+        } catch (error) {
+            console.error('初始化趋势图表失败:', error);
+        }
+    }
+    
+    updateCharts() {
+        try {
+            if (this.assignmentChart) this.assignmentChart.update();
+            if (this.gradeChart) this.updateGradeChart();
+            if (this.taskTypeChart) this.taskTypeChart.update();
+            if (this.unassignedChart) this.updateUnassignedChart();
+            if (this.trendChart) this.updateTrendChart();
+        } catch (error) {
+            console.error('更新图表失败:', error);
+        }
+    }
+    
+    updateGradeChart() {
+        if (!this.gradeChart) return;
+        
+        try {
+            const data = this.statsData.gradeStats.map(item => 
+                this.gradeChartType === 'count' ? item.assigned : Math.round((item.assigned / item.total) * 100)
+            );
+            
+            this.gradeChart.data.datasets[0].data = data;
+            this.gradeChart.data.datasets[0].label = this.gradeChartType === 'count' ? '已领取人数' : '领取率';
+            
+            this.gradeChart.options.scales.y.ticks.callback = (value) => {
+                return this.gradeChartType === 'count' ? value + '人' : value + '%';
+            };
+            
+            this.gradeChart.update();
+        } catch (error) {
+            console.error('更新年级图表失败:', error);
+        }
+    }
+    
+    updateUnassignedChart() {
+        if (!this.unassignedChart) return;
+        
+        try {
+            const newData = this.getUnassignedChartData();
+            this.unassignedChart.data = newData;
+            this.unassignedChart.update();
+        } catch (error) {
+            console.error('更新未领取图表失败:', error);
+        }
+    }
+    
+    updateTrendChart() {
+        if (!this.trendChart) return;
+        
+        try {
+            // 这里可以根据不同的时间周期更新数据
+            this.trendChart.update();
+        } catch (error) {
+            console.error('更新趋势图表失败:', error);
+        }
+    }
+    
+    renderTables() {
+        try {
+            this.renderUnassignedStudentsTable();
+            this.renderStandardStudentsTable();
+        } catch (error) {
+            console.error('渲染表格失败:', error);
+        }
+    }
+    
+    renderUnassignedStudentsTable() {
+        try {
+            const tbody = document.getElementById('unassignedStudentsTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = this.statsData.unassignedStudents.map((student) => `
+                <tr>
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.grade}</td>
+                    <td>${student.admission}</td>
+                    <td>
+                        <button class="btn-small" onclick="assignTask('${student.id}')" title="分配任务">
+                            <i class="fas fa-tasks"></i> 分配任务
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (error) {
+            console.error('渲染未领取学生表格失败:', error);
+        }
+    }
+    
+    renderStandardStudentsTable() {
+        try {
+            const tbody = document.getElementById('standardStudentsTable');
+            if (!tbody) return;
+            
+            tbody.innerHTML = this.statsData.standardStudents.map(student => {
+                const statusClass = this.getStatusClass(student.status);
+                
+                return `
+                <tr>
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.grade}</td>
+                    <td>${student.admission}</td>
+                    <td class="number-cell">${student.assigned}</td>
+                    <td class="number-cell">${student.completed}</td>
+                    <td>
+                        <span class="status-badge ${statusClass}">
+                            ${student.status}
+                        </span>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error('渲染达标学生表格失败:', error);
+        }
+    }
+    
+    getColorByIndex(index) {
+        const colors = [
+            '#3498db', '#2ecc71', '#e74c3c', '#f1c40f', '#9b59b6',
+            '#1abc9c', '#d35400', '#34495e', '#7f8c8d', '#16a085'
+        ];
+        return colors[index % colors.length];
+    }
+    
+    adjustColor(color, amount) {
+        return color;
+    }
+    
+    getStatusClass(status) {
+        const statusClasses = {
+            '全部完成': 'status-completed',
+            '进行中': 'status-inprogress',
+            '待开始': 'status-pending'
+        };
+        return statusClasses[status] || 'status-other';
+    }
+    
+    updateUI() {
+        this.updateNotificationCount();
+    }
+    
+    updateNotificationCount() {
+        // 这里可以添加更新通知计数的逻辑
+        const notificationCount = document.getElementById('notificationCount');
+        const sidebarNotificationCount = document.getElementById('sidebarNotificationCount');
+        
+        if (notificationCount) {
+            notificationCount.textContent = '5';
+        }
+        if (sidebarNotificationCount) {
+            sidebarNotificationCount.textContent = '5';
+        }
+    }
+    
+    // 公共方法供外部调用
+    changePeriod(period) {
+        this.currentPeriod = period;
+        this.updatePeriodButtons(period);
+        this.updateStats();
+    }
+    
+    changeGradeChartType(type) {
+        this.gradeChartType = type;
+        this.updateChartButtons('data-type', type);
+        this.updateGradeChart();
+    }
+    
+    changeUnassignedAnalysis(analysis) {
+        this.unassignedAnalysis = analysis;
+        this.updateChartButtons('data-analysis', analysis);
+        this.updateUnassignedChart();
+    }
+    
+    changeTrendPeriod(period) {
+        this.trendPeriod = period;
+        this.updateChartButtons('data-period', period);
+        this.updateTrendChart();
+    }
+    
+    updatePeriodButtons(activePeriod) {
+        const buttons = document.querySelectorAll('.period-btn');
+        buttons.forEach(btn => {
+            if (btn.getAttribute('data-period') === activePeriod) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+    
+    updateChartButtons(attrName, activeValue) {
+        const buttons = document.querySelectorAll(`.chart-btn[${attrName}]`);
+        buttons.forEach(btn => {
+            if (btn.getAttribute(attrName) === activeValue) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+    
+    refreshStats() {
+        this.showToast('统计数据已刷新', 'success');
+        this.loadStatsData();
+    }
+    
+    exportReport() {
+        this.showToast('报表导出功能开发中...', 'info');
+    }
+    
+    exportUnassignedData() {
+        this.showToast('未领取学生数据导出成功', 'success');
+    }
+    
+    exportStandardData() {
+        this.showToast('任务达标学生数据导出成功', 'success');
+    }
+    
+    assignTask(studentId) {
+        this.showToast(`为学生 ${studentId} 分配任务`, 'info');
+        // 这里可以跳转到任务分配页面
+    }
+    
+    showToast(message, type) {
+        // 简化版toast显示
+        alert(message);
+    }
+    
+    showError(message) {
+        alert(message);
+    }
+}
+
 // 页面加载时初始化
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('统计分析页面加载完成');
+    console.log('信息管理系博士生任务领取分析页面加载完成');
     
     // 初始化统计分析管理器
     window.statsManager = new StatsManager();
-    
-    // 初始化通知系统（如果尚未初始化）
-    if (!window.notificationSystem) {
-        window.notificationSystem = new NotificationSystem();
-    }
 });

@@ -124,11 +124,18 @@
                         <h2 class="profile-name" id="user-fullname">张三</h2>
                         <div class="profile-role">
                             <i class="fas fa-graduation-cap"></i>
-                            <span id="user-program-type">博士研究生 - 招考</span>
+                            <span id="user-program-type">博士研究生</span>
                         </div>
                         
                         <div class="profile-details-grid">
-
+                            <div class="detail-item">
+                                <div class="detail-label">
+                                    <i class="fas fa-university"></i>
+                                    培养模式
+                                </div>
+                                <div class="detail-value" id="user-department">博士研究生 - 招考</div>
+                            </div>
+                            
                             <div class="detail-item">
                                 <div class="detail-label">
                                     <i class="fas fa-id-card"></i>
@@ -136,6 +143,7 @@
                                 </div>
                                 <div class="detail-value" id="user-id">2401111713</div>
                             </div>
+                            
                             <div class="detail-item">
                                 <div class="detail-label">
                                     <i class="fas fa-flask"></i>
@@ -143,6 +151,7 @@
                                 </div>
                                 <div class="detail-value" id="user-major">人工智能与机器学习</div>
                             </div>
+                            
                             <div class="detail-item">
                                 <div class="detail-label">
                                     <i class="fas fa-calendar-alt"></i>
@@ -150,6 +159,15 @@
                                 </div>
                                 <div class="detail-value" id="user-enrollment">2023年9月</div>
                             </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-label">
+                                    <i class="fas fa-calendar-check"></i>
+                                    毕业时间
+                                </div>
+                                <div class="detail-value" id="user-graduation">2026年6月</div>
+                            </div>
+                            
                             <div class="detail-item">
                                 <div class="detail-label">
                                     <i class="fas fa-user-tie"></i>
@@ -157,12 +175,29 @@
                                 </div>
                                 <div class="detail-value" id="user-supervisor">李教授</div>
                             </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-label">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    联系电话
+                                </div>
+                                <div class="detail-value" id="user-phone">13800138000</div>
+                            </div>
+                            
                             <div class="detail-item">
                                 <div class="detail-label">
                                     <i class="fas fa-envelope"></i>
                                     邮箱
                                 </div>
                                 <div class="detail-value" id="user-email">zhangsan@university.edu.cn</div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-label">
+                                    <i class="fab fa-weixin"></i>
+                                    微信号
+                                </div>
+                                <div class="detail-value" id="user-wechat">zhangsan_ai</div>
                             </div>
                         </div>
                     </div>
@@ -264,23 +299,6 @@
                                             学号信息请联系管理员修改
                                         </div>
                                     </div>
-                                    
-                                    <div class="form-group">
-                                        <label class="form-label" for="input-gender">
-                                            <i class="fas fa-venus-mars"></i>
-                                            性别
-                                        </label>
-                                        <div class="gender-selection">
-                                            <label class="gender-option">
-                                                <input type="radio" name="gender" value="male" checked>
-                                                <span class="gender-label">男</span>
-                                            </label>
-                                            <label class="gender-option">
-                                                <input type="radio" name="gender" value="female">
-                                                <span class="gender-label">女</span>
-                                            </label>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                             
@@ -297,15 +315,14 @@
                                             培养类型
                                         </label>
                                         <select class="form-select" id="input-program-type" required>
-                                            <option value="招考" selected>招考</option>
-                                            <option value="直博">直博</option>
-                                            <option value="申请-考核制">申请-考核制</option>
+                                            <option value="recruitment" selected>招考</option>
+                                            <option value="direct-phd">直博</option>
+                                            <option value="application-assessment">申请-考核制</option>
                                         </select>
                                         <div class="form-hint">
                                             请选择您的博士培养类型
                                         </div>
                                     </div>
-                                    
                                     
                                     <div class="form-group">
                                         <label class="form-label" for="input-major">
@@ -334,9 +351,19 @@
                                             <i class="fas fa-calendar-plus"></i>
                                             入学时间
                                         </label>
-                                        <input type="number" class="form-input" id="input-enrollment" value="2023" min="2000" max="2030" step="1" required>
+                                        <input type="month" class="form-input" id="input-enrollment" value="2023-09" required>
                                         <div class="form-hint">
-                                            请输入您正式入学的年份
+                                            请选择您正式入学的年月
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="input-graduation">
+                                            <i class="fas fa-graduation-cap"></i>
+                                            预计毕业时间
+                                        </label>
+                                        <input type="month" class="form-input" id="input-graduation" value="2026-06">
+                                        <div class="form-hint">
+                                            请选择您预计毕业的年月
                                         </div>
                                     </div>
                                 </div>
@@ -356,6 +383,8 @@
                     </div>
                 </div>
                 
+
+
                 <!-- 联系信息标签页 -->
                 <div id="contact-tab" class="tab-content">
                     <div class="tab-content-inner">
@@ -399,15 +428,13 @@
                                             <i class="fab fa-weixin"></i>
                                             微信号
                                         </label>
-                                        <input type="text" class="form-input" id="input-wechat" placeholder="请输入您的微信号">
+                                        <input type="text" class="form-input" id="input-wechat" value="zhangsan_ai">
                                         <div class="form-hint">
                                             用于紧急联系或工作沟通
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            
-                            
                             
                             <div class="form-actions">
                                 <button type="button" class="btn-secondary" onclick="resetContactForm()">
@@ -425,7 +452,8 @@
             </div>
         </div>
     </div>
-    
+
+
     <!-- 全局帮助中心/页脚 -->
     <div class="global-footer">
         <div class="footer-container">

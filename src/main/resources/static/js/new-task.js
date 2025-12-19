@@ -1,443 +1,468 @@
-// js/new-task.js - 修正版
+// js/new-task.js - 修复弹窗显示问题
 
+// 页面加载完成后的初始化
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('发布新任务页面加载完成');
+    console.log('页面加载完成，开始初始化...');
     
-    // 初始化日期
-    initDateInputs();
+    // 设置截止日期为明天
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const dateString = tomorrow.toISOString().split('T')[0];
+    document.getElementById('deadline').value = dateString;
+    console.log('设置截止日期为：', dateString);
     
-    // 绑定表单事件
-    bindFormEvents();
+    // 更新摘要信息
+    updateSummary();
     
-    // 更新通知计数
-    updateNotificationCount();
+    // 为表单元素添加事件监听器
+    document.getElementById('taskType').addEventListener('change', updateSummary);
+    document.getElementById('requiredPeople').addEventListener('input', updateSummary);
+    document.getElementById('workHours').addEventListener('input', updateSummary);
+    document.getElementById('deadline').addEventListener('change', updateSummary);
     
-    // 绑定弹窗关闭事件
-    bindModalEvents();
+    // 监听表单输入变化
+    const formInputs = document.querySelectorAll('.form-input');
+    formInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.value) {
+                this.classList.add('has-value');
+            } else {
+                this.classList.remove('has-value');
+            }
+        });
+    });
     
-    // 设置任务ID
-    generateTaskId();
-
-    // 新增：实时更新任务摘要
-    initTaskSummary();
-
-    // 新增：更新统计数据
-    updateStats();
+    // 初始化任务统计
+    updateTaskStats();
+    
+    console.log('初始化完成');
 });
 
-function initTaskSummary() {
-    // 监听表单变化，实时更新摘要
-    const fields = ['taskType', 'requiredPeople', 'workHours', 'deadline'];
-    fields.forEach(fieldId => {
-        const field = document.getElementById(fieldId);
-        if (field) {
-            field.addEventListener('change', updateTaskSummary);
-            field.addEventListener('input', updateTaskSummary); // 也监听input事件
-        }
-    });
+// 更新任务摘要
+function updateSummary() {
+    console.log('更新任务摘要...');
     
-    // 初始更新
-    updateTaskSummary();
-}
-
-function updateTaskSummary() {
     // 更新任务类型
-    const taskTypeSelect = document.getElementById('taskType');
-    const summaryType = document.getElementById('summaryType');
-    if (taskTypeSelect && summaryType) {
-        const selectedOption = taskTypeSelect.options[taskTypeSelect.selectedIndex];
-        summaryType.textContent = selectedOption.text || '未选择';
-    }
+    const taskType = document.getElementById('taskType').value;
+    const typeDisplay = taskType ? document.getElementById('taskType').selectedOptions[0].text : '未选择';
+    document.getElementById('summaryType').textContent = typeDisplay;
+    console.log('任务类型：', typeDisplay);
     
     // 更新需求人数
-    const requiredPeople = document.getElementById('requiredPeople');
-    const summaryPeople = document.getElementById('summaryPeople');
-    if (requiredPeople && summaryPeople) {
-        summaryPeople.textContent = `${requiredPeople.value}人`;
-    }
+    const people = document.getElementById('requiredPeople').value;
+    document.getElementById('summaryPeople').textContent = people + '人';
+    console.log('需求人数：', people);
     
-    // 更新总工时
-    const workHours = document.getElementById('workHours');
-    const summaryHours = document.getElementById('summaryHours');
-    if (workHours && summaryHours) {
-        summaryHours.textContent = `${workHours.value}小时`;
-    }
+    // 更新预计工时
+    const hours = document.getElementById('workHours').value;
+    document.getElementById('summaryHours').textContent = hours + '小时';
+    console.log('预计工时：', hours);
     
     // 更新截止日期
-    const deadline = document.getElementById('deadline');
-    const summaryDeadline = document.getElementById('summaryDeadline');
-    if (deadline && summaryDeadline) {
-        if (deadline.value) {
-            const date = new Date(deadline.value);
-            summaryDeadline.textContent = date.toLocaleDateString('zh-CN', {
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-            });
-        } else {
-            summaryDeadline.textContent = '未设置';
-        }
-    }
-}
-
-function updateStats() {
-    // 这里可以添加从服务器获取统计数据的功能
-    // 暂时使用模拟数据
-    const activeTasksEl = document.getElementById('activeTasks');
-    const totalHoursEl = document.getElementById('totalHours');
-    const availableStudentsEl = document.getElementById('availableStudents');
-    
-    if (activeTasksEl) activeTasksEl.textContent = '12';
-    if (totalHoursEl) totalHoursEl.textContent = '156';
-    if (availableStudentsEl) availableStudentsEl.textContent = '24';
-}
-
-function updateNotificationCount() {
-    if (window.notificationSystem) {
-        const unreadCount = window.notificationSystem.notifications.filter(n => !n.read).length;
-        const notificationCount = document.getElementById('notificationCount');
-        const sidebarNotificationCount = document.getElementById('sidebarNotificationCount');
-        
-        if (notificationCount) notificationCount.textContent = unreadCount;
-        if (sidebarNotificationCount) sidebarNotificationCount.textContent = unreadCount;
-    }
-}
-
-function initDateInputs() {
-    // 设置截止日期为14天后
-    const today = new Date();
-    const twoWeeksLater = new Date(today);
-    twoWeeksLater.setDate(today.getDate() + 14);
-    
-    const deadlineInput = document.getElementById('deadline');
-    if (deadlineInput) {
-        deadlineInput.value = twoWeeksLater.toISOString().split('T')[0];
-        deadlineInput.min = new Date().toISOString().split('T')[0];
-    }
-}
-
-function bindFormEvents() {
-    const requiredPeopleInput = document.getElementById('requiredPeople');
-    const workHoursInput = document.getElementById('workHours');
-    const deadlineInput = document.getElementById('deadline');
-    
-    // 限制输入范围
-    if (requiredPeopleInput) {
-        requiredPeopleInput.addEventListener('change', function() {
-            if (this.value < 1) this.value = 1;
-            if (this.value > 10) this.value = 10;
+    const deadline = document.getElementById('deadline').value;
+    if (deadline) {
+        const date = new Date(deadline);
+        const formattedDate = date.toLocaleDateString('zh-CN', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
         });
-    }
-    
-    if (workHoursInput) {
-        workHoursInput.addEventListener('change', function() {
-            if (this.value < 1) this.value = 1;
-            if (this.value > 200) this.value = 200;
-        });
-    }
-    
-    // 监听日期变化
-    if (deadlineInput) {
-        deadlineInput.addEventListener('change', function() {
-            const deadline = new Date(this.value);
-            const today = new Date();
-            
-            if (deadline <= today) {
-                showToast('截止日期必须大于今天', 'warning');
-                this.value = '';
-                updateTaskSummary(); // 更新摘要
-            }
-        });
-    }
-    
-    // 实时表单验证
-    const requiredFields = ['taskTitle', 'taskType', 'requiredPeople', 'workHours', 'deadline', 'taskDescription'];
-    requiredFields.forEach(fieldId => {
-        const field = document.getElementById(fieldId);
-        if (field) {
-            field.addEventListener('blur', validateField);
-        }
-    });
-}
-
-function bindModalEvents() {
-    const successModal = document.getElementById('successModal');
-    if (successModal) {
-        // 点击遮罩层关闭弹窗
-        successModal.addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeSuccessModal();
-            }
-        });
-    }
-    
-    // ESC键关闭弹窗
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            closeSuccessModal();
-        }
-    });
-}
-
-function generateTaskId() {
-    // 生成任务ID示例
-    const taskId = 'TASK-' + Date.now().toString().slice(-8);
-    console.log('生成的任务ID:', taskId);
-    return taskId;
-}
-
-function validateField(e) {
-    const field = e.target;
-    const value = field.value.trim();
-    
-    if (!field.required) return;
-    
-    if (!value) {
-        field.style.borderColor = 'var(--accent-color)';
+        document.getElementById('summaryDeadline').textContent = formattedDate;
+        console.log('截止日期：', formattedDate);
     } else {
-        field.style.borderColor = '';
-        
-        // 特定字段验证
-        if (field.id === 'requiredPeople' && (value < 1 || value > 10)) {
-            showToast('需求人数应在1-10之间', 'warning');
-            field.style.borderColor = 'var(--accent-color)';
-        } else if (field.id === 'workHours' && (value < 1 || value > 200)) {
-            showToast('预计工时应在1-200小时之间', 'warning');
-            field.style.borderColor = 'var(--accent-color)';
-        } else if (field.id === 'taskTitle' && value.length < 5) {
-            showToast('任务标题至少需要5个字符', 'warning');
-            field.style.borderColor = 'var(--accent-color)';
-        } else if (field.id === 'taskDescription' && value.length < 20) {
-            showToast('任务描述至少需要20个字符', 'warning');
-            field.style.borderColor = 'var(--accent-color)';
-        }
+        document.getElementById('summaryDeadline').textContent = '未设置';
     }
 }
 
+// 发布新任务
 function publishNewTask() {
-    // 收集表单数据
-    const formData = collectFormData();
+    console.log('开始发布新任务...');
     
-    // 验证数据
-    if (!validateTaskData(formData)) {
+    // 获取表单数据
+    const taskTitle = document.getElementById('taskTitle').value.trim();
+    const taskType = document.getElementById('taskType').value;
+    const requiredPeople = document.getElementById('requiredPeople').value;
+    const workHours = document.getElementById('workHours').value;
+    const deadline = document.getElementById('deadline').value;
+    const taskDescription = document.getElementById('taskDescription').value.trim();
+    const requirements = document.getElementById('requirements').value.trim();
+    
+    console.log('表单数据：', {
+        taskTitle,
+        taskType,
+        requiredPeople,
+        workHours,
+        deadline,
+        taskDescription,
+        requirements
+    });
+    
+    // 验证必填字段
+    if (!taskTitle) {
+        alert('请填写任务标题');
+        document.getElementById('taskTitle').focus();
         return;
     }
     
-    // 显示加载状态
-    const submitBtn = document.getElementById('publishBtn');
-    if (submitBtn) {
-        submitBtn.classList.add('btn-loading-fixed'); // 改为新的类名
-        submitBtn.disabled = true;
+    if (!taskType) {
+        alert('请选择任务类型');
+        document.getElementById('taskType').focus();
+        return;
     }
     
-    // 模拟API调用
-    setTimeout(() => {
-        // ... 处理逻辑 ...
-        
-        // 重置表单状态
-        if (submitBtn) {
-            submitBtn.classList.remove('btn-loading-fixed'); // 改为新的类名
-            submitBtn.disabled = false;
+    if (!requiredPeople || requiredPeople < 1) {
+        alert('请填写正确的需求人数');
+        document.getElementById('requiredPeople').focus();
+        return;
+    }
+    
+    if (!workHours || workHours < 1) {
+        alert('请填写正确的预计工时');
+        document.getElementById('workHours').focus();
+        return;
+    }
+    
+    if (!deadline) {
+        alert('请选择截止日期');
+        document.getElementById('deadline').focus();
+        return;
+    }
+    
+    if (!taskDescription) {
+        alert('请填写任务描述');
+        document.getElementById('taskDescription').focus();
+        return;
+    }
+    
+    // 获取复选框状态
+    const notifyAll = document.getElementById('notifyAll').checked;
+    const autoAssign = document.getElementById('autoAssign').checked;
+    const allowMultiple = document.getElementById('allowMultiple').checked;
+    
+    console.log('复选框状态：', { notifyAll, autoAssign, allowMultiple });
+    
+    // 创建任务对象
+    const newTask = {
+        id: 'TASK-' + Date.now(),
+        title: taskTitle,
+        type: taskType,
+        requiredPeople: parseInt(requiredPeople),
+        workHours: parseInt(workHours),
+        deadline: deadline,
+        description: taskDescription,
+        requirements: requirements,
+        notifyAll: notifyAll,
+        autoAssign: autoAssign,
+        allowMultiple: allowMultiple,
+        status: 'open',
+        createdAt: new Date().toISOString(),
+        createdBy: '李老师',
+        applicants: 0,
+        assignedStudents: []
+    };
+    
+    console.log('创建的任务对象：', newTask);
+    
+    // 显示加载状态
+    const publishBtn = document.getElementById('publishBtn');
+    const originalText = publishBtn.innerHTML;
+    publishBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 发布中...';
+    publishBtn.disabled = true;
+    publishBtn.classList.add('btn-loading');
+    
+    console.log('显示加载状态');
+    
+    // 模拟发布过程（实际项目中应该发送到服务器）
+    setTimeout(function() {
+        try {
+            // 保存到localStorage
+            let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+            console.log('现有任务数量：', tasks.length);
+            
+            tasks.push(newTask);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            
+            console.log('任务保存成功，总任务数：', tasks.length);
+            
+            // 清除草稿（如果有）
+            localStorage.removeItem('taskDraft');
+            
+            // 恢复按钮状态
+            publishBtn.innerHTML = originalText;
+            publishBtn.disabled = false;
+            publishBtn.classList.remove('btn-loading');
+            
+            console.log('按钮状态恢复');
+            
+            // 显示成功弹窗
+            showSuccessModal();
+            
+            // 更新任务统计
+            updateTaskStats();
+            
+            // 重置表单（可选）
+            // resetForm();
+            
+        } catch (error) {
+            console.error('发布失败：', error);
+            alert('发布失败：' + error.message);
+            
+            // 恢复按钮状态
+            publishBtn.innerHTML = originalText;
+            publishBtn.disabled = false;
+            publishBtn.classList.remove('btn-loading');
         }
-        
-        // 记录发布历史
-        savePublishHistory(formData, taskId);
-        
     }, 1500);
 }
 
-// 新增：收集表单数据的函数
-function collectFormData() {
-    const data = {};
+// 显示成功弹窗
+function showSuccessModal() {
+    console.log('显示成功弹窗');
     
-    // 收集所有表单字段
-    const fields = [
-        'taskTitle', 'taskType', 'requiredPeople', 'workHours', 'deadline',
-        'taskDescription', 'requirements', 'workSchedule'
-    ];
-    
-    fields.forEach(fieldId => {
-        const element = document.getElementById(fieldId);
-        if (element) {
-            data[fieldId] = element.value;
-        }
-    });
-    
-    // 收集复选框
-    const checkboxes = ['notifyAll', 'autoAssign', 'allowMultiple'];
-    checkboxes.forEach(checkboxId => {
-        const checkbox = document.getElementById(checkboxId);
-        if (checkbox) {
-            data[checkboxId] = checkbox.checked;
-        }
-    });
-    
-    return data;
-}
-
-function validateTaskData(data) {
-    const errors = [];
-    
-    // 验证必填字段
-    if (!data.taskTitle || data.taskTitle.trim().length < 5) {
-        errors.push('任务标题至少需要5个字符');
-    }
-    
-    if (!data.taskType) {
-        errors.push('请选择任务类型');
-    }
-    
-    const requiredPeople = parseInt(data.requiredPeople);
-    if (!requiredPeople || requiredPeople < 1 || requiredPeople > 10) {
-        errors.push('需求人数应在1-10之间');
-    }
-    
-    const workHours = parseInt(data.workHours);
-    if (!workHours || workHours < 1 || workHours > 200) {
-        errors.push('预计工时应在1-200小时之间');
-    }
-    
-    if (!data.deadline) {
-        errors.push('请选择截止日期');
-    } else {
-        const deadline = new Date(data.deadline);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        if (deadline <= today) {
-            errors.push('截止日期必须大于今天');
-        }
-    }
-    
-    if (!data.taskDescription || data.taskDescription.trim().length < 20) {
-        errors.push('任务描述至少需要20个字符');
-    }
-    
-    // 显示错误信息
-    if (errors.length > 0) {
-        showErrorMessage(errors);
-        return false;
-    }
-    
-    return true;
-}
-
-function showErrorMessage(errors) {
-    const errorMessage = errors.join('\n');
-    
-    if (window.notificationSystem) {
-        window.notificationSystem.showToast(`表单验证失败：${errors[0]}`, 'error');
-    } else {
-        alert('请检查表单：\n\n' + errorMessage);
-    }
-    
-    // 滚动到第一个错误字段
-    const firstError = errors[0];
-    if (firstError.includes('标题')) {
-        document.getElementById('taskTitle')?.focus();
-    } else if (firstError.includes('类型')) {
-        document.getElementById('taskType')?.focus();
-    } else if (firstError.includes('需求人数')) {
-        document.getElementById('requiredPeople')?.focus();
-    } else if (firstError.includes('工时')) {
-        document.getElementById('workHours')?.focus();
-    } else if (firstError.includes('截止日期')) {
-        document.getElementById('deadline')?.focus();
-    } else if (firstError.includes('描述')) {
-        document.getElementById('taskDescription')?.focus();
-    }
-}
-
-// 在 showSuccessModal 函数中，确保更新正确的元素
-function showSuccessModal(taskId) {
     const modal = document.getElementById('successModal');
-    if (modal) {
-        modal.classList.add('show');
-        
-        // 更新模态框内容
-        const successMessage = document.getElementById('successMessage');
-        if (successMessage) {
-            successMessage.textContent = `任务ID：${taskId} 已成功发布到系统，相关博士生将会收到通知。`;
-        }
-        
-        // 禁用页面滚动
-        document.body.style.overflow = 'hidden';
-    }
-}
-
-function closeSuccessModal() {
-    const modal = document.getElementById('successModal');
-    if (modal) {
-        modal.classList.remove('show');
-    }
+    modal.classList.add('show');
     
-    // 启用页面滚动
-    document.body.style.overflow = '';
+    // 设置成功消息
+    const taskTitle = document.getElementById('taskTitle').value;
+    const message = `"${taskTitle}" 已成功发布到系统，相关博士生将会收到通知。`;
+    document.getElementById('successMessage').textContent = message;
+    
+    console.log('弹窗显示成功');
 }
 
+// 隐藏成功弹窗
+function hideSuccessModal() {
+    console.log('隐藏成功弹窗');
+    
+    const modal = document.getElementById('successModal');
+    modal.classList.remove('show');
+}
+
+// 查看任务详情
+function viewTaskDetails() {
+    console.log('查看任务详情');
+    
+    // 这里可以跳转到任务详情页面
+    // 暂时先隐藏弹窗
+    hideSuccessModal();
+    alert('此功能暂未实现，将在后续版本中添加');
+    
+    // 可选：跳转到任务列表页面
+    // window.location.href = 'task-list-admin.html';
+}
+
+// 返回工作台
 function backToDashboard() {
-    closeSuccessModal();
+    console.log('返回工作台');
+    
+    hideSuccessModal();
     window.location.href = 'admin-dashboard.html';
 }
 
-function viewTaskDetails() {
-    closeSuccessModal();
-    window.location.href = 'task-list-admin.html';
-}
-
+// 取消发布
 function cancelPublish() {
-    if (confirm('确定要取消发布吗？所有填写的内容将不会被保存。')) {
-        window.history.back();
+    console.log('取消发布');
+    
+    // 检查是否有未保存的更改
+    const hasChanges = checkFormChanges();
+    
+    if (hasChanges) {
+        if (confirm('您有未保存的更改。确定要取消发布吗？未保存的内容将会丢失。')) {
+            window.location.href = 'task-list-admin.html';
+        }
+    } else {
+        window.location.href = 'task-list-admin.html';
     }
 }
 
+// 检查表单是否有更改
+function checkFormChanges() {
+    const inputs = document.querySelectorAll('.form-input');
+    for (let input of inputs) {
+        if (input.value && input.value.trim() !== '') {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 保存草稿
 function saveDraft() {
-    const formData = collectFormData();
+    console.log('保存草稿');
+    
+    // 获取表单数据
+    const formData = {
+        taskTitle: document.getElementById('taskTitle').value,
+        taskType: document.getElementById('taskType').value,
+        requiredPeople: document.getElementById('requiredPeople').value,
+        workHours: document.getElementById('workHours').value,
+        deadline: document.getElementById('deadline').value,
+        taskDescription: document.getElementById('taskDescription').value,
+        requirements: document.getElementById('requirements').value,
+        notifyAll: document.getElementById('notifyAll').checked,
+        autoAssign: document.getElementById('autoAssign').checked,
+        allowMultiple: document.getElementById('allowMultiple').checked,
+        savedAt: new Date().toISOString()
+    };
+    
+    console.log('草稿数据：', formData);
     
     try {
-        // 添加草稿时间戳
-        formData.draftSavedAt = new Date().toISOString();
+        // 保存到localStorage
         localStorage.setItem('taskDraft', JSON.stringify(formData));
         
-        showToast('草稿已保存', 'success');
+        // 显示成功提示
+        alert('草稿已保存！');
+        console.log('草稿保存成功');
+        
     } catch (error) {
-        console.error('保存草稿失败:', error);
-        showToast('保存草稿失败', 'error');
+        console.error('保存草稿失败：', error);
+        alert('保存草稿失败：' + error.message);
     }
 }
 
-function savePublishHistory(data, taskId) {
+// 加载草稿
+function loadDraft() {
+    console.log('尝试加载草稿');
+    
     try {
-        const history = JSON.parse(localStorage.getItem('taskPublishHistory') || '[]');
-        
-        const historyItem = {
-            taskId: taskId,
-            title: data.taskTitle,
-            type: data.taskType,
-            people: data.requiredPeople,
-            hours: data.workHours,
-            deadline: data.deadline,
-            publishedAt: new Date().toISOString()
-        };
-        
-        history.unshift(historyItem);
-        localStorage.setItem('taskPublishHistory', JSON.stringify(history.slice(0, 20))); // 只保留最近20条
+        const draft = localStorage.getItem('taskDraft');
+        if (draft) {
+            const formData = JSON.parse(draft);
+            
+            console.log('找到草稿：', formData);
+            
+            document.getElementById('taskTitle').value = formData.taskTitle || '';
+            document.getElementById('taskType').value = formData.taskType || '';
+            document.getElementById('requiredPeople').value = formData.requiredPeople || '1';
+            document.getElementById('workHours').value = formData.workHours || '20';
+            document.getElementById('deadline').value = formData.deadline || '';
+            document.getElementById('taskDescription').value = formData.taskDescription || '';
+            document.getElementById('requirements').value = formData.requirements || '';
+            document.getElementById('notifyAll').checked = formData.notifyAll || false;
+            document.getElementById('autoAssign').checked = formData.autoAssign || false;
+            document.getElementById('allowMultiple').checked = formData.allowMultiple || true;
+            
+            updateSummary();
+            
+            console.log('草稿加载成功');
+            
+            return true;
+        }
     } catch (error) {
-        console.error('保存发布历史失败:', error);
+        console.error('加载草稿失败：', error);
+    }
+    
+    return false;
+}
+
+// 更新任务统计
+function updateTaskStats() {
+    console.log('更新任务统计');
+    
+    try {
+        // 从localStorage获取任务数据
+        const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        const activeTasks = tasks.filter(task => task.status === 'open').length;
+        
+        // 更新活跃任务数
+        document.getElementById('activeTasks').textContent = activeTasks;
+        
+        // 模拟可分配学生数（实际应从服务器获取）
+        const availableStudents = 24; // 模拟数据
+        document.getElementById('availableStudents').textContent = availableStudents;
+        
+        console.log('任务统计更新完成：', { activeTasks, availableStudents });
+        
+    } catch (error) {
+        console.error('更新任务统计失败：', error);
     }
 }
 
-function showToast(message, type = 'info') {
-    if (window.notificationSystem) {
-        window.notificationSystem.showToast(message, type);
-    } else {
-        alert(message);
-    }
+// 重置表单
+function resetForm() {
+    console.log('重置表单');
+    
+    document.getElementById('taskTitle').value = '';
+    document.getElementById('taskType').selectedIndex = 0;
+    document.getElementById('requiredPeople').value = '1';
+    document.getElementById('workHours').value = '20';
+    
+    // 设置截止日期为明天
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('deadline').value = tomorrow.toISOString().split('T')[0];
+    
+    document.getElementById('taskDescription').value = '';
+    document.getElementById('requirements').value = '';
+    document.getElementById('notifyAll').checked = true;
+    document.getElementById('autoAssign').checked = false;
+    document.getElementById('allowMultiple').checked = true;
+    
+    updateSummary();
 }
 
-// 全局函数
-function logout() {
-    if (confirm('确定要退出登录吗？')) {
-        localStorage.removeItem('docim_user');
-        window.location.href = 'index.html';
+// 页面加载时检查是否有草稿
+window.onload = function() {
+    console.log('页面完全加载');
+    
+    // 检查URL参数
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('loadDraft')) {
+        const hasDraft = loadDraft();
+        if (hasDraft) {
+            if (confirm('检测到未保存的草稿，是否加载？')) {
+                alert('草稿已加载！');
+            }
+        }
     }
+};
+
+// 监听键盘快捷键
+document.addEventListener('keydown', function(event) {
+    // Ctrl + S 保存草稿
+    if ((event.ctrlKey || event.metaKey) && event.key === 's') {
+        event.preventDefault();
+        saveDraft();
+    }
+    
+    // Esc 键取消
+    if (event.key === 'Escape') {
+        cancelPublish();
+    }
+});
+
+// 添加输入验证样式
+function addValidationStyles() {
+    const inputs = document.querySelectorAll('.form-input[required]');
+    
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            if (!this.value.trim()) {
+                this.style.borderColor = 'var(--accent-color)';
+            } else {
+                this.style.borderColor = '';
+            }
+        });
+        
+        input.addEventListener('input', function() {
+            if (this.value.trim()) {
+                this.style.borderColor = '';
+            }
+        });
+    });
 }
+
+// 初始化验证样式
+addValidationStyles();
+
+// 导出函数供全局使用
+window.showSuccessModal = showSuccessModal;
+window.hideSuccessModal = hideSuccessModal;
+window.publishNewTask = publishNewTask;
+window.cancelPublish = cancelPublish;
+window.saveDraft = saveDraft;
+window.viewTaskDetails = viewTaskDetails;
+window.backToDashboard = backToDashboard;
+
+console.log('new-task.js 加载完成');

@@ -2,7 +2,17 @@
 class ProfileManager {
     constructor() {
         this.userData = {
+            id: "S2023001",
+            name: "张三",
             gender: "male",
+            programType: "recruitment", // 培养模式：招考
+            major: "人工智能与机器学习",
+            supervisor: "李教授",
+            enrollment: "2023-09",
+            graduation: "2026-06", // 毕业时间
+            phone: "13800138000",
+            email: "zhangsan@university.edu.cn",
+            wechat: "zhangsan_ai", // 微信号
             stats: {
                 totalTasks: 15,
                 completedTasks: 12,
@@ -22,47 +32,19 @@ class ProfileManager {
     init() {
         console.log('ProfileManager 开始初始化...');
         
-        try {
-            // 检查登录状态
-            if (!this.checkAuth()) {
-                return;
-            }
-            
-            // 绑定事件
-            this.bindEvents();
-            
-            // 初始化标签页
-            this.initTabs();
-            
-            // 初始化表单
-            this.initForms();
-            
-            // 加载用户数据（在DOM完全初始化后）
-            this.loadUserData();
-            
-            console.log('ProfileManager 初始化完成');
-            
-        } catch (error) {
-            console.error('ProfileManager 初始化失败:', error);
-            this.showError('页面初始化失败，请刷新重试');
-        }
-    }
-    
-    checkAuth() {
-        try {
-            const userData = localStorage.getItem('docim_user');
-            if (!userData) {
-                console.warn('用户未登录，跳转到登录页');
-                window.location.href = 'index.html';
-                return false;
-            }
-            
-            return true;
-            
-        } catch (error) {
-            console.error('认证检查失败:', error);
-            return false;
-        }
+        // 加载用户数据
+        this.loadUserData();
+        
+        // 绑定事件
+        this.bindEvents();
+        
+        // 初始化标签页
+        this.initTabs();
+        
+        // 初始化表单
+        this.initForms();
+        
+        console.log('ProfileManager 初始化完成');
     }
     
     bindEvents() {
@@ -83,49 +65,17 @@ class ProfileManager {
         console.log('加载用户数据...');
         
         try {
-            // 1. 重置为默认userData
-        this.userData = {
-            gender: "male",
-            student_type: "招考",  // 默认培养类型为"招考"
-            stats: {
-                totalTasks: 15,
-                completedTasks: 12,
-                activeTasks: 3,
-                totalHours: 320
-            }
-        };
-            
-            console.log('步骤1 - 默认userData:', this.userData);
-            
-            // 3. 从profile_data获取用户可能修改过的信息（次高优先级）
+            // 尝试从localStorage加载用户数据
             const savedUser = localStorage.getItem('profile_data');
             if (savedUser) {
                 const savedData = JSON.parse(savedUser);
-                // 将保存的信息合并到userData（覆盖默认值）
-                this.userData = {
-                    ...this.userData,
-                    ...savedData
-                };
-                console.log('步骤2 - 合并保存数据后:', this.userData);
+                this.userData = { ...this.userData, ...savedData };
             }
             
-            // 2. 从docim_user获取登录时存储的用户信息（最高优先级）
-            const loginUserData = localStorage.getItem('docim_user');
-            if (loginUserData) {
-                const loginData = JSON.parse(loginUserData);
-                // 将登录信息合并到userData（覆盖默认值和保存数据）
-                this.userData = {
-                    ...this.userData,
-                    ...loginData
-                };
-                console.log('步骤3 - 合并登录数据后:', this.userData);
-                console.log('合并登录数据后，培养类型:', this.userData.student_type);
-            }
-            
-            // 4. 更新基本信息显示
+            // 更新个人信息显示
             this.updateProfileDisplay();
             
-            // 5. 更新表单数据
+            // 更新表单数据
             this.updateFormData();
             
             console.log('用户数据加载完成');
@@ -145,18 +95,28 @@ class ProfileManager {
             avatarElement.textContent = this.userData.name.charAt(0);
         }
         
-        // 更新基本信息
-        const elements = {
+        // 更新顶部栏用户名
+        const usernameElement = document.getElementById('username');
+        if (usernameElement) {
+            usernameElement.textContent = this.userData.name + '博士';
+        }
+        
+        // 更新所有显示字段 - 使用HTML中已有的元素
+        const displayElements = {
             'user-fullname': this.userData.name,
-            'user-program-type': `博士研究生 - ${this.getProgramTypeName(this.userData.student_type)}`,
-            'user-id': this.userData.student_id,
+            'user-program-type': `博士研究生 - ${this.getProgramTypeName(this.userData.programType)}`,
+            'user-department': this.getProgramTypeName(this.userData.programType),
+            'user-id': this.userData.id,
             'user-major': this.userData.major,
-            'user-supervisor': this.userData.supervisor_id,
-            'user-enrollment': this.formatEnrollmentDate(this.userData.enrollment_year),
-            'user-email': this.userData.email
+            'user-supervisor': this.userData.supervisor,
+            'user-enrollment': this.formatDate(this.userData.enrollment, 'enrollment'),
+            'user-graduation': this.formatDate(this.userData.graduation, 'graduation'),
+            'user-phone': this.userData.phone,
+            'user-email': this.userData.email,
+            'user-wechat': this.userData.wechat || '未设置'
         };
         
-        for (const [id, value] of Object.entries(elements)) {
+        for (const [id, value] of Object.entries(displayElements)) {
             const element = document.getElementById(id);
             if (element) {
                 element.textContent = value;
@@ -164,19 +124,11 @@ class ProfileManager {
         }
         
         // 更新统计信息
-        // 确保stats对象存在，如果不存在则使用默认值
-        const userStats = this.userData.stats || {
-            totalTasks: 0,
-            completedTasks: 0,
-            activeTasks: 0,
-            totalHours: 0
-        };
-        
         const stats = {
-            'stat-tasks': userStats.totalTasks,
-            'stat-completed': userStats.completedTasks,
-            'stat-active': userStats.activeTasks,
-            'stat-total-hours': userStats.totalHours
+            'stat-tasks': this.userData.stats.totalTasks,
+            'stat-completed': this.userData.stats.completedTasks,
+            'stat-active': this.userData.stats.activeTasks,
+            'stat-total-hours': this.userData.stats.totalHours
         };
         
         for (const [id, value] of Object.entries(stats)) {
@@ -189,101 +141,44 @@ class ProfileManager {
     
     getProgramTypeName(key) {
         const types = {
-            '招考': '招考',
-            '直博': '直博',
-            '申请-考核制': '申请-考核制'
+            'recruitment': '招考',
+            'direct-phd': '直博',
+            'application-assessment': '申请-考核制'
         };
         return types[key] || key;
     }
     
-    getDepartmentName(key) {
-        const departments = {
-            'computer': '计算机科学与技术学院',
-            'mathematics': '数学科学学院',
-            'physics': '物理学院',
-            'chemistry': '化学与化工学院',
-            'biology': '生命科学学院',
-            'engineering': '工程学院',
-            'management': '管理学院',
-            'humanities': '人文学院',
-            'law': '法学院',
-            'medicine': '医学院'
-        };
-        return departments[key] || key;
-    }
-    
-    formatEnrollmentDate(dateInput) {
-        if (!dateInput) return '';
-        
-        try {
-            // 如果是数字类型（如2023），则作为年份处理
-            if (typeof dateInput === 'number') {
-                return `${dateInput}年`;
-            }
-            
-            // 如果是字符串类型（如"2023-09"），则分割年和月
-            if (typeof dateInput === 'string') {
-                const [year, month] = dateInput.split('-');
-                if (year && month) {
-                    return `${year}年${parseInt(month)}月`;
-                } else if (year) {
-                    return `${year}年`;
-                }
-            }
-            
-            // 默认处理：转换为字符串并返回
-            return String(dateInput);
-            
-        } catch (error) {
-            console.error('格式化入学日期失败:', error);
-            return String(dateInput); // 出错时至少返回原始值
+    formatDate(dateStr, type = 'enrollment') {
+        if (!dateStr) {
+            return type === 'graduation' ? '未设置' : '未知';
         }
+        
+        const [year, month] = dateStr.split('-');
+        return `${year}年${parseInt(month)}月`;
     }
     
     updateFormData() {
-        console.log('开始更新表单数据，当前userData:', this.userData);
-        
         // 基础信息表单
-        const nameInput = document.getElementById('input-name');
-        const studentIdInput = document.getElementById('input-student-id');
-        const programTypeInput = document.getElementById('input-program-type');
-        const majorInput = document.getElementById('input-major');
-        const supervisorInput = document.getElementById('input-supervisor');
-        const enrollmentInput = document.getElementById('input-enrollment');
-        
-        if (nameInput) nameInput.value = this.userData.name || '';
-        if (studentIdInput) studentIdInput.value = this.userData.student_id || this.userData.id || '';
+        document.getElementById('input-name').value = this.userData.name;
+        document.getElementById('input-student-id').value = this.userData.id;
         
         // 设置性别选择
         const genderInputs = document.querySelectorAll('input[name="gender"]');
         genderInputs.forEach(input => {
-            input.checked = input.value === (this.userData.gender || 'male');
+            input.checked = input.value === this.userData.gender;
         });
         
-        if (programTypeInput) {
-            // 优先使用programType字段，因为它的值与选择框选项匹配
-            // 同时兼容student_type字段，确保向后兼容
-            const programTypeValue = this.userData.programType || this.userData.student_type || '招考';
-            // 确保值在选择框选项中存在
-            const validOptions = Array.from(programTypeInput.options).map(option => option.value);
-            programTypeInput.value = validOptions.includes(programTypeValue) ? programTypeValue : '招考';
-            console.log('设置培养方案选择框值为:', programTypeInput.value);
-        }
-        if (majorInput) majorInput.value = this.userData.major || '';
-        if (supervisorInput) supervisorInput.value = this.userData.supervisor_id || this.userData.supervisor || '';
-        if (enrollmentInput) enrollmentInput.value = this.userData.enrollment_year ? 
-            `${this.userData.enrollment_year}` : (this.userData.enrollment || '');
+        document.getElementById('input-program-type').value = this.userData.programType;
+        // document.getElementById('input-department').value = this.userData.programType;
+        document.getElementById('input-major').value = this.userData.major;
+        document.getElementById('input-supervisor').value = this.userData.supervisor;
+        document.getElementById('input-enrollment').value = this.userData.enrollment;
+        document.getElementById('input-graduation').value = this.userData.graduation || '';
         
         // 联系信息表单
-        const phoneInput = document.getElementById('input-phone');
-        const emailInput = document.getElementById('input-email');
-        const wechatInput = document.getElementById('input-wechat');
-        
-        if (phoneInput) phoneInput.value = this.userData.phone || '';
-        if (emailInput) emailInput.value = this.userData.email || '';
-        if (wechatInput) wechatInput.value = this.userData.wechat_id || this.userData.wechat || '';
-        
-        console.log('表单数据更新完成');
+        document.getElementById('input-phone').value = this.userData.phone;
+        document.getElementById('input-email').value = this.userData.email;
+        document.getElementById('input-wechat').value = this.userData.wechat || '';
         
         // 重置表单变化状态
         this.formChanged.basic = false;
@@ -393,14 +288,14 @@ class ProfileManager {
             this.userData.gender = genderInput.value;
         }
         
-        this.userData.student_type = document.getElementById('input-program-type').value;
-        this.userData.programType = this.userData.student_type; // 保持兼容性
+        this.userData.programType = document.getElementById('input-department').value;
         this.userData.major = document.getElementById('input-major').value.trim();
-        this.userData.supervisor_id = document.getElementById('input-supervisor').value.trim();
-        this.userData.enrollment_year = document.getElementById('input-enrollment').value;
+        this.userData.supervisor = document.getElementById('input-supervisor').value.trim();
+        this.userData.enrollment = document.getElementById('input-enrollment').value;
+        this.userData.graduation = document.getElementById('input-graduation').value;
         
         // 验证数据
-        if (!this.userData.name || !this.userData.major || !this.userData.supervisor_id) {
+        if (!this.userData.name || !this.userData.major || !this.userData.supervisor) {
             this.showToast('请填写所有必填项', 'error');
             return;
         }
@@ -408,29 +303,8 @@ class ProfileManager {
         // 显示保存状态
         this.setButtonLoading(saveBtn, true, '保存中...');
         
-        // 实际保存操作：与后端API交互
-        fetch('/save-basic-info', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                name: this.userData.name,
-                student_id: this.userData.student_id,
-                enrollment: this.userData.enrollment_year,
-                supervisor: this.userData.supervisor_id,
-                major: this.userData.major,
-                program_type: this.userData.student_type,
-                gender: this.userData.gender
-            })
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.text();
-        })
-        .then(data => {
-            console.log('保存状态:', data);
-            
+        // 模拟保存操作
+        setTimeout(() => {
             // 保存到localStorage
             this.saveToLocalStorage();
             
@@ -448,15 +322,8 @@ class ProfileManager {
             this.setButtonLoading(saveBtn, false, '保存修改');
             
             this.showToast('基础信息已保存', 'success');
-        })
-        .catch(error => {
-            console.error('保存基础信息失败:', error);
             
-            // 恢复按钮状态
-            this.setButtonLoading(saveBtn, false, '保存修改');
-            
-            this.showToast('保存失败，请检查网络连接或服务器状态', 'error');
-        });
+        }, 800);
     }
     
     saveContactInfo() {
@@ -493,51 +360,24 @@ class ProfileManager {
         // 显示保存状态
         this.setButtonLoading(saveBtn, true, '保存中...');
         
-        fetch('/save-contant-info', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                phone: this.userData.phone,
-                email: this.userData.email,
-                wechat_id: this.userData.wechat,
-                student_id: this.userData.student_id
-            })
-        })
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.text();
-        })
-        .then(data => {
-            console.log('保存状态:', data);
-            
+        // 模拟保存操作
+        setTimeout(() => {
             // 保存到localStorage
             this.saveToLocalStorage();
             
             // 更新显示
             this.updateProfileDisplay();
             
-            // 更新localStorage中的用户数据
-            this.updateUserInLocalStorage();
-            
             // 重置表单状态
-            this.formChanged.basic = false;
+            this.formChanged.contact = false;
             this.updateSaveButtons();
             
             // 恢复按钮状态
             this.setButtonLoading(saveBtn, false, '保存修改');
             
             this.showToast('联系信息已保存', 'success');
-        })
-        .catch(error => {
-            console.error('保存联系信息失败:', error);
             
-            // 恢复按钮状态
-            this.setButtonLoading(saveBtn, false, '保存修改');
-            
-            this.showToast('保存联系信息失败，请检查网络连接或服务器状态', 'error');
-        });
+        }, 800);
     }
     
     saveToLocalStorage() {
@@ -557,19 +397,8 @@ class ProfileManager {
         try {
             const savedUser = JSON.parse(localStorage.getItem('docim_user') || '{}');
             savedUser.name = this.userData.name;
-            savedUser.department = this.userData.department;
-            savedUser.major = this.userData.major;
-            savedUser.supervisor_id = this.userData.supervisor_id;
-            savedUser.enrollment_year = this.userData.enrollment_year;
-            // 添加培养类型的更新
-            savedUser.student_type = this.userData.training_mode;
+            savedUser.email = this.userData.email;
             localStorage.setItem('docim_user', JSON.stringify(savedUser));
-            
-            // 更新顶部栏用户名
-            const usernameElement = document.getElementById('username');
-            if (usernameElement) {
-                usernameElement.textContent = this.userData.name + '博士';
-            }
             
         } catch (error) {
             console.error('更新localStorage失败:', error);
@@ -627,10 +456,6 @@ class ProfileManager {
         }, 3000);
     }
     
-    showError(message) {
-        alert(message);
-    }
-    
     resetBasicForm() {
         if (confirm('确定要重置基础信息表单吗？所有未保存的更改将丢失。')) {
             this.updateFormData();
@@ -649,18 +474,6 @@ class ProfileManager {
 // 全局函数
 function changeAvatar() {
     alert('更换头像功能（演示）\n\n在实际应用中，这里会打开文件选择器上传头像图片');
-}
-
-function changePhone() {
-    alert('更换手机功能（演示）\n\n在实际应用中，这里会进行手机验证流程');
-}
-
-function changeEmail() {
-    alert('更换邮箱功能（演示）\n\n在实际应用中，这里会进行邮箱验证流程');
-}
-
-function viewLoginHistory() {
-    alert('查看登录历史功能（演示）\n\n在实际应用中，这里会显示详细的登录记录');
 }
 
 function logout() {
@@ -683,19 +496,6 @@ document.addEventListener('DOMContentLoaded', function() {
         window.notificationManager = new NotificationManager();
     }
 });
-
-// 全局重置函数
-function resetBasicForm() {
-    if (window.profileManager) {
-        window.profileManager.resetBasicForm();
-    }
-}
-
-function resetContactForm() {
-    if (window.profileManager) {
-        window.profileManager.resetContactForm();
-    }
-}
 
 // 添加必要的动画样式
 if (!document.querySelector('#toast-animations')) {

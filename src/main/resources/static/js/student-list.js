@@ -15,16 +15,14 @@ class StudentManager {
         console.log('博士生管理页面初始化');
         
         try {
-            // 检查登录状态
-            if (!this.checkAuth()) {
-                return;
+            // 设置用户名为李老师
+            const usernameElement = document.getElementById('username');
+            if (usernameElement) {
+                usernameElement.textContent = '李老师';
             }
             
             // 绑定事件
             this.bindEvents();
-            
-            // 初始化通知系统
-            this.initNotificationSystem();
             
             // 加载数据
             this.loadStudents();
@@ -36,42 +34,7 @@ class StudentManager {
             
         } catch (error) {
             console.error('博士生管理页面初始化失败:', error);
-            this.showError('页面初始化失败，请刷新重试');
         }
-    }
-    
-    checkAuth() {
-        try {
-            const userData = localStorage.getItem('docim_user');
-            if (!userData) {
-                console.warn('用户未登录，跳转到登录页');
-                window.location.href = 'index.html';
-                return false;
-            }
-            
-            // 更新用户名显示
-           /* const user = JSON.parse(userData);
-            const usernameElement = document.getElementById('username');
-            if (usernameElement) {
-                usernameElement.textContent = user.name + (user.role === 'admin' ? '老师' : '博士');
-            }
-            
-            return true;
-            */
-        } catch (error) {
-            console.error('认证检查失败:', error);
-            return false;
-        }
-    }
-    
-    initNotificationSystem() {
-        // 确保通知系统已初始化
-        if (!window.notificationSystem) {
-            window.notificationSystem = new NotificationSystem();
-        }
-        
-        // 更新通知计数
-        this.updateNotificationCount();
     }
     
     bindEvents() {
@@ -104,12 +67,21 @@ class StudentManager {
                 this.applyFilters();
             });
         });
+        
+        // 排序方式修改
+        const sortFilter = document.getElementById('sortFilter');
+        if (sortFilter) {
+            sortFilter.addEventListener('change', () => {
+                this.currentSort = sortFilter.value;
+                this.applyFilters();
+            });
+        }
     }
     
     loadStudents() {
         console.log('加载博士生数据...');
         
-        // 模拟博士生数据
+        // 模拟博士生数据（已删除学院信息）
         this.students = [
             {
                 id: 1,
@@ -118,8 +90,6 @@ class StudentManager {
                 avatar: '张',
                 email: 'zhangsan@university.edu.cn',
                 phone: '13800138001',
-                department: '计算机学院',
-                major: '计算机科学与技术',
                 advisor: '王教授',
                 year: '2022',
                 status: 'active',
@@ -128,7 +98,7 @@ class StudentManager {
                     pending: 1,
                     completed: 6,
                     rejected: 1,
-                    stipend: '¥5,600'
+                    worktime: '56小时'
                 }
             },
             {
@@ -138,8 +108,6 @@ class StudentManager {
                 avatar: '李',
                 email: 'lisi@university.edu.cn',
                 phone: '13800138002',
-                department: '电子信息学院',
-                major: '电子与通信工程',
                 advisor: '李教授',
                 year: '2021',
                 status: 'active',
@@ -148,7 +116,7 @@ class StudentManager {
                     pending: 0,
                     completed: 11,
                     rejected: 1,
-                    stipend: '¥8,400'
+                    worktime: '84小时'
                 }
             },
             {
@@ -158,8 +126,6 @@ class StudentManager {
                 avatar: '王',
                 email: 'wangwu@university.edu.cn',
                 phone: '13800138003',
-                department: '自动化学院',
-                major: '控制科学与工程',
                 advisor: '张教授',
                 year: '2023',
                 status: 'active',
@@ -168,7 +134,7 @@ class StudentManager {
                     pending: 2,
                     completed: 1,
                     rejected: 0,
-                    stipend: '¥2,100'
+                    worktime: '21小时'
                 }
             },
             {
@@ -178,8 +144,6 @@ class StudentManager {
                 avatar: '赵',
                 email: 'zhaoliu@university.edu.cn',
                 phone: '13800138004',
-                department: '计算机学院',
-                major: '软件工程',
                 advisor: '刘教授',
                 year: '2020',
                 status: 'graduated',
@@ -188,7 +152,7 @@ class StudentManager {
                     pending: 0,
                     completed: 14,
                     rejected: 1,
-                    stipend: '¥10,500'
+                    worktime: '105小时'
                 }
             },
             {
@@ -198,8 +162,6 @@ class StudentManager {
                 avatar: '孙',
                 email: 'sunqi@university.edu.cn',
                 phone: '13800138005',
-                department: '管理学院',
-                major: '管理科学与工程',
                 advisor: '陈教授',
                 year: '2022',
                 status: 'suspended',
@@ -208,7 +170,7 @@ class StudentManager {
                     pending: 1,
                     completed: 3,
                     rejected: 1,
-                    stipend: '¥3,500'
+                    worktime: '35小时'
                 }
             },
             {
@@ -218,8 +180,6 @@ class StudentManager {
                 avatar: '周',
                 email: 'zhouba@university.edu.cn',
                 phone: '13800138006',
-                department: '人工智能学院',
-                major: '人工智能',
                 advisor: '黄教授',
                 year: '2023',
                 status: 'inactive',
@@ -228,7 +188,7 @@ class StudentManager {
                     pending: 0,
                     completed: 0,
                     rejected: 0,
-                    stipend: '¥0'
+                    worktime: '0小时'
                 }
             }
         ];
@@ -278,24 +238,14 @@ class StudentManager {
         if (searchTerm) {
             filtered = filtered.filter(student => 
                 student.name.toLowerCase().includes(searchTerm) ||
-                student.number.toLowerCase().includes(searchTerm) ||
-                student.department.toLowerCase().includes(searchTerm) ||
-                student.major.toLowerCase().includes(searchTerm)
+                student.number.toLowerCase().includes(searchTerm)
             );
         }
         
-        // 应用状态过滤
+        // 应用状态过滤（删除了"活跃"状态）
         const statusFilter = document.getElementById('statusFilter')?.value;
         if (statusFilter) {
             filtered = filtered.filter(student => student.status === statusFilter);
-        }
-        
-        // 应用学院过滤
-        const departmentFilter = document.getElementById('departmentFilter')?.value;
-        if (departmentFilter) {
-            filtered = filtered.filter(student => 
-                student.department.includes(this.getDepartmentText(departmentFilter))
-            );
         }
         
         // 应用年份过滤
@@ -320,9 +270,10 @@ class StudentManager {
                     valueA = b.tasks.total;
                     valueB = a.tasks.total;
                     break;
-                case 'stipend':
-                    valueA = parseFloat(b.tasks.stipend.replace('¥', '').replace(',', ''));
-                    valueB = parseFloat(a.tasks.stipend.replace('¥', '').replace(',', ''));
+                case 'worktime':
+                    // 按工作时长排序（提取小时数）
+                    valueA = parseFloat(b.tasks.worktime.replace('小时', '')) || 0;
+                    valueB = parseFloat(a.tasks.worktime.replace('小时', '')) || 0;
                     break;
                 case 'year':
                     valueA = b.year;
@@ -358,12 +309,12 @@ class StudentManager {
                                     <span>${student.number}</span>
                                 </div>
                                 <div class="student-meta-item">
-                                    <i class="fas fa-graduation-cap"></i>
-                                    <span>${student.department}</span>
+                                    <i class="fas fa-user-tie"></i>
+                                    <span>导师：${student.advisor}</span>
                                 </div>
                                 <div class="student-meta-item">
-                                    <i class="fas fa-user-tie"></i>
-                                    <span>${student.advisor}</span>
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>${student.year}级</span>
                                 </div>
                             </div>
                         </div>
@@ -399,8 +350,8 @@ class StudentManager {
                             </span>
                         </div>
                         <div class="task-stat-item">
-                            <span class="task-stat-label">津贴总额</span>
-                            <span class="task-stat-value">${student.tasks.stipend}</span>
+                            <span class="task-stat-label">工作时长</span>
+                            <span class="task-stat-value">${student.tasks.worktime}</span>
                         </div>
                     </div>
                 </td>
@@ -435,7 +386,7 @@ class StudentManager {
                     <div class="student-card-info">
                         <h4>${student.name} 博士</h4>
                         <div class="student-card-meta">
-                            <div>${student.number} · ${student.department}</div>
+                            <div>${student.number}</div>
                             <div>${student.year}级 · ${this.getStatusText(student.status)}</div>
                         </div>
                     </div>
@@ -456,8 +407,8 @@ class StudentManager {
                             <div class="stat-label">已完成</div>
                         </div>
                         <div class="stat-item">
-                            <div class="stat-value">${student.tasks.stipend}</div>
-                            <div class="stat-label">津贴总额</div>
+                            <div class="stat-value">${student.tasks.worktime}</div>
+                            <div class="stat-label">工作时长</div>
                         </div>
                     </div>
                     
@@ -474,49 +425,35 @@ class StudentManager {
                 </div>
                 
                 <div class="student-card-actions">
-                    <button class="btn btn-small btn-edit" onclick="studentManager.editStudent(${student.id})">编辑</button>
-                    <button class="btn btn-small btn-view" onclick="studentManager.viewStudent(${student.id})">详情</button>
-                    <button class="btn btn-small btn-primary" onclick="studentManager.assignTask(${student.id})">分配任务</button>
+                    <button class="action-btn edit-btn" title="编辑" onclick="studentManager.editStudent(${student.id})">
+                        <i class="far fa-edit"></i>
+                    </button>
+                    <button class="action-btn view-btn" title="查看详情" onclick="studentManager.viewStudent(${student.id})">
+                        <i class="far fa-eye"></i>
+                    </button>
+                    <button class="action-btn task-btn" title="分配任务" onclick="studentManager.assignTask(${student.id})">
+                        <i class="fas fa-tasks"></i>
+                    </button>
                 </div>
             </div>
         `).join('');
     }
     
-    getDepartmentText(code) {
-        const departments = {
-            'computer': '计算机学院',
-            'electronic': '电子信息学院',
-            'automation': '自动化学院',
-            'management': '管理学院',
-            'ai': '人工智能学院'
-        };
-        return departments[code] || code;
-    }
-    
     getStatusText(status) {
         const statuses = {
-            'active': '活跃',
+            'active': '未完成任务',
             'graduated': '已毕业',
             'suspended': '休学',
-            'inactive': '未激活'
+            'inactive': '已完成任务'
         };
         return statuses[status] || '未知';
     }
     
     updateUI() {
-        this.updateNotificationCount();
         this.updateStudentCounts();
         this.updatePaginationInfo();
         this.renderPagination();
         this.updateStats();
-    }
-    
-    updateNotificationCount() {
-        if (window.notificationSystem) {
-            const unreadCount = window.notificationSystem.notifications.filter(n => !n.read).length;
-            document.getElementById('notificationCount').textContent = unreadCount;
-            document.getElementById('sidebarNotificationCount').textContent = unreadCount;
-        }
     }
     
     updateStudentCounts() {
@@ -525,20 +462,9 @@ class StudentManager {
     }
     
     updateStats() {
-        // 计算活跃学生数量
-        const activeCount = this.students.filter(student => student.status === 'active').length;
-        document.getElementById('activeStudents').textContent = activeCount;
-        
         // 计算总任务数
         const totalTasks = this.students.reduce((sum, student) => sum + student.tasks.total, 0);
         document.getElementById('totalTasks').textContent = totalTasks;
-        
-        // 计算总津贴
-        const totalStipend = this.students.reduce((sum, student) => {
-            const stipend = parseFloat(student.tasks.stipend.replace('¥', '').replace(',', '')) || 0;
-            return sum + stipend;
-        }, 0);
-        document.getElementById('totalStipend').textContent = '¥' + totalStipend.toLocaleString();
     }
     
     updatePaginationInfo() {
@@ -610,20 +536,12 @@ class StudentManager {
     applyFilters() {
         console.log('应用筛选');
         this.currentPage = 1;
-        
-        // 更新排序
-        const sortFilter = document.getElementById('sortFilter');
-        if (sortFilter) {
-            this.currentSort = sortFilter.value;
-        }
-        
         this.renderStudents();
     }
     
     clearFilters() {
         document.getElementById('studentSearch').value = '';
         document.getElementById('statusFilter').value = '';
-        document.getElementById('departmentFilter').value = '';
         document.getElementById('yearFilter').value = '';
         document.getElementById('sortFilter').value = 'name';
         
@@ -636,8 +554,8 @@ class StudentManager {
         // 更新视图按钮状态
         document.querySelectorAll('.view-btn').forEach(btn => {
             btn.classList.remove('active');
-            event.target.classList.add('active');
         });
+        event.target.classList.add('active');
         
         // 切换视图显示
         document.getElementById('tableView').style.display = view === 'table' ? 'block' : 'none';
@@ -705,7 +623,6 @@ class StudentManager {
         console.log('添加博士生:', studentData);
         
         // 这里可以添加实际的API调用
-        
         this.showToast('博士生添加成功', 'success');
         this.closeAddStudentModal();
         
@@ -717,7 +634,6 @@ class StudentManager {
     
     editStudent(studentId) {
         console.log('编辑博士生:', studentId);
-        // 这里可以跳转到编辑页面或打开编辑模态框
         this.showToast('编辑功能开发中...', 'info');
     }
     
@@ -735,7 +651,6 @@ class StudentManager {
         if (confirm('确定要删除这个博士生吗？此操作将删除所有相关数据，不可撤销。')) {
             console.log('删除博士生:', studentId);
             // 这里添加实际删除逻辑
-            
             this.showToast('博士生删除成功', 'success');
             this.loadStudents();
         }
@@ -762,14 +677,6 @@ class StudentManager {
     }
     
     showToast(message, type) {
-        if (window.notificationSystem) {
-            window.notificationSystem.showToast(message, type);
-        } else {
-            alert(message);
-        }
-    }
-    
-    showError(message) {
         alert(message);
     }
 }
@@ -860,11 +767,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 初始化博士生管理器
     window.studentManager = new StudentManager();
-    
-    // 初始化通知系统（如果尚未初始化）
-    if (!window.notificationSystem) {
-        window.notificationSystem = new NotificationSystem();
-    }
     
     // 清除搜索按钮
     const clearSearchBtn = document.getElementById('clearSearch');

@@ -6,8 +6,718 @@
     <title>编辑任务 - DocIM Stipend</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/theme.css">
-    <link rel="stylesheet" href="css/task-detail-admin.css">
+    <link rel="stylesheet" href="css/admin-forms.css">
     <link rel="stylesheet" href="css/notification.css">
+    
+    <style>
+        /* 任务编辑页面专用样式 - 修复版 */
+        .task-edit-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .edit-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 25px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .edit-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .edit-title-section h1 {
+            color: white;
+            font-size: 22px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .edit-breadcrumb {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .edit-breadcrumb a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .edit-breadcrumb a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        
+        .edit-action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-edit-action {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid;
+            font-size: 13px;
+            height: 40px;
+            min-width: 120px;
+            justify-content: center;
+        }
+        
+        .btn-back {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-back:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .btn-save {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+            background: linear-gradient(135deg, #27ae60, #219955);
+        }
+        
+        .btn-cancel {
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.9);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn-cancel:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: white;
+        }
+        
+        .btn-preview {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-preview:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        /* 编辑表单区域 */
+        .edit-content {
+            background-color: white;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e8ed;
+        }
+        
+        .edit-section {
+            margin-bottom: 32px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid #f0f2f5;
+            position: relative;
+        }
+        
+        .edit-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        .section-title i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        
+        /* 表单样式 */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .form-group .form-hint {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #2c3e50;
+            background-color: #f8fafc;
+            transition: all 0.3s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            box-sizing: border-box;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-control.error {
+            border-color: #e74c3c;
+        }
+        
+        textarea.form-control {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.6;
+            font-family: inherit;
+        }
+        
+        /* 修复选择框样式 - 确保文字完全显示 */
+        .select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+            font-size: 10px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        select.form-control {
+            appearance: none;
+            padding-right: 45px;
+            background-color: #f8fafc;
+            cursor: pointer;
+            width: 100%;
+            /* 确保选项文字完全显示 */
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        /* 修复select option样式 */
+        select.form-control option {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #2c3e50;
+            background-color: white;
+            border: none;
+            max-width: 100%;
+            width: 100%;
+            box-sizing: border-box;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* 确保select下拉框宽度正确 */
+        select.form-control:focus {
+            background-color: white;
+        }
+        
+        /* 复选框组 */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid #e1e8ed;
+            background-color: white;
+        }
+        
+        .checkbox-label:hover {
+            background-color: #f8fafc;
+            border-color: #3498db;
+        }
+        
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #3498db;
+            flex-shrink: 0;
+        }
+        
+        /* 对象筛选区域 - 已修改为筛选条件 */
+        .criteria-selection {
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 24px;
+            margin-top: 15px;
+            border: 2px solid #e1e8ed;
+        }
+        
+        .criteria-group {
+            margin-bottom: 20px;
+        }
+        
+        .criteria-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .criteria-group h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* 工作细分美化 */
+        .work-items {
+            margin-top: 15px;
+        }
+        
+        .work-item {
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #e1e8ed;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+        }
+        
+        .work-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-color: #3498db;
+        }
+        
+        .work-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .work-item-header strong {
+            font-size: 15px;
+            color: #2c3e50;
+        }
+        
+        .work-item-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-work-action {
+            background: none;
+            border: none;
+            color: #7f8c8d;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-work-action:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: #3498db;
+        }
+        
+        .btn-add-work {
+            background-color: transparent;
+            color: #3498db;
+            border: 2px dashed #3498db;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-add-work:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            border-style: solid;
+            transform: translateY(-2px);
+        }
+        
+        /* 表单验证错误 */
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+            font-weight: 500;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        /* 美化后的选择器 */
+        .filter-selector {
+            background-color: white;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-selector-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .filter-selector-header h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+        
+        .selected-count {
+            background-color: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* 需求人数样式 */
+        .demand-input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .demand-input {
+            width: 100px;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            background-color: #f8fafc;
+        }
+        
+        .demand-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .demand-btn {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #3498db;
+            background-color: white;
+            color: #3498db;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .demand-btn:hover {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        /* 预览模态框美化 */
+        .preview-modal {
+            background-color: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 10001;
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f2f5;
+            position: sticky;
+            top: 0;
+            background-color: white;
+            z-index: 2;
+        }
+        
+        .preview-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        /* 模态框遮罩 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .edit-header {
+                padding: 20px;
+            }
+            
+            .edit-header-top {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .edit-action-buttons {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .btn-edit-action {
+                min-width: 100px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .edit-content {
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 16px;
+            }
+            
+            .section-title i {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .preview-modal {
+                padding: 20px;
+                width: 95%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .edit-action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn-edit-action {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .form-group label {
+                font-size: 13px;
+            }
+            
+            .form-control {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+            
+            .work-item {
+                padding: 15px;
+            }
+            
+            .work-item-actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .demand-input-group {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .demand-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* 预览内容样式 */
+        .preview-content-container {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .preview-section {
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .preview-section h4 {
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+        }
+        
+        .preview-section p {
+            margin: 0 0 10px 0;
+            color: #495057;
+            line-height: 1.6;
+        }
+        
+        .preview-section ul, .preview-section ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .preview-section li {
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        
+        .preview-tag {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+    </style>
 </head>
 <body>
     <div class="top-bar">
@@ -28,7 +738,7 @@
         <div class="top-tools">
             <div class="user-info">
                 <span class="role-badge">管理员</span>
-                <span id="username">李老师</span>
+                <span>李老师</span>
             </div>
             
             <button class="notification-btn" id="notificationBtn">
@@ -42,14 +752,6 @@
             </button>
         </div>
     </div>
-
-    <!-- 通知弹窗 -->
-    <div class="notification-panel" id="notificationPanel">
-        <!-- 通知内容 -->
-    </div>
-    
-    <!-- 通知遮罩层 -->
-    <div class="notification-overlay" id="notificationOverlay"></div>
 
     <div class="page-content">
         <div class="sidebar">
@@ -83,225 +785,367 @@
         </div>
 
         <div class="content-area">
-            <div class="task-detail-header">
-                <div class="header-left">
-                    <h1 class="page-title">编辑任务</h1>
-                    <div class="task-meta-info">
-                        <span class="task-type-badge course">课程助教</span>
-                        <span class="task-id">任务ID: TA-2024-006</span>
-                        <span class="publish-date">发布时间: 2024-05-15</span>
+            <div class="task-edit-container">
+                <!-- 编辑头部 -->
+                <div class="edit-header">
+                    <div class="edit-header-top">
+                        <div class="edit-title-section">
+                            <h1>
+                                <i class="fas fa-edit"></i>
+                                编辑任务
+                            </h1>
+                            <div class="edit-breadcrumb">
+                                <a href="admin-dashboard.html">工作台</a> 
+                                <i class="fas fa-chevron-right" style="font-size: 10px;"></i> 
+                                <a href="task-list-admin.html">任务管理</a>
+                                <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
+                                <span>编辑任务</span>
+                            </div>
+                        </div>
+                        
+                        <div class="edit-action-buttons">
+                            <button class="btn-edit-action btn-cancel" onclick="cancelEdit()">
+                                <i class="fas fa-times"></i>
+                                取消
+                            </button>
+                            <button class="btn-edit-action btn-preview" onclick="previewTask()">
+                                <i class="fas fa-eye"></i>
+                                预览
+                            </button>
+                            <button class="btn-edit-action btn-save" onclick="saveTask()">
+                                <i class="fas fa-save"></i>
+                                保存更改
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div class="header-actions">
-                    <button class="btn btn-outline" onclick="window.location.href='task-detail-admin.html?id=1'">
-                        <i class="fas fa-eye"></i> 查看
-                    </button>
-                    <button class="btn btn-outline" onclick="window.location.href='task-stats.html?id=1'">
-                        <i class="fas fa-chart-bar"></i> 统计
-                    </button>
-                </div>
-            </div>
-            
-            <!-- 编辑表单 -->
-            <div class="edit-form-container">
-                <form id="editTaskForm" class="task-form">
+                
+                <!-- 编辑表单 -->
+                <div class="edit-content">
                     <!-- 基本信息 -->
-                    <div class="form-section">
-                        <h3 class="section-title"><i class="fas fa-info-circle"></i> 基本信息</h3>
+                    <div class="edit-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-info-circle"></i>
+                            基本信息
+                        </h2>
                         
-                        <div class="form-row">
+                        <div class="form-grid">
                             <div class="form-group">
-                                <label for="taskTitle">任务标题 <span class="required">*</span></label>
-                                <input type="text" id="taskTitle" name="taskTitle" 
-                                       value="《数据结构》课程助教 - 实验课指导" required>
-                            </div>
-                        </div>
-                        
-                        <div class="form-row two-columns">
-                            <div class="form-group">
-                                <label for="taskType">任务类型 <span class="required">*</span></label>
-                                <select id="taskType" name="taskType" required>
-                                    <option value="">请选择任务类型</option>
-                                    <option value="course" selected>课程助教</option>
-                                    <option value="thesis">论文指导</option>
-                                    <option value="lab">实验室工作</option>
-                                    <option value="admin">行政协助</option>
-                                    <option value="research">科研助理</option>
-                                </select>
+                                <label for="taskTitle">
+                                    <i class="fas fa-heading"></i>
+                                    任务标题 *
+                                </label>
+                                <input type="text" id="taskTitle" class="form-control" 
+                                       value="《计算机视觉》课程助教 - 实验课指导" required>
+                                <div class="error-message" id="titleError"></div>
+                                <div class="form-hint">清晰描述任务内容，建议包含课程名称和具体职责</div>
                             </div>
                             
                             <div class="form-group">
-                                <label for="department">所属院系 <span class="required">*</span></label>
-                                <select id="department" name="department" required>
-                                    <option value="">请选择院系</option>
-                                    <option value="cs" selected>计算机科学与技术学院</option>
-                                    <option value="ee">电子信息工程学院</option>
-                                    <option value="math">数学科学学院</option>
-                                </select>
+                                <label for="taskType">
+                                    <i class="fas fa-tag"></i>
+                                    任务类型 *
+                                </label>
+                                <div class="select-wrapper">
+                                    <!-- 修复：确保option选项有完整文本 -->
+                                    <select id="taskType" class="form-control" required style="width: 100%;">
+                                        <option value="course" selected>课程助教</option>
+                                        <option value="lab">实验管理</option>
+                                        <option value="research">科研助理</option>
+                                        <option value="admin">行政助理</option>
+                                        <option value="thesis">论文指导</option>
+                                        <option value="grading">作业批改</option>
+                                        <option value="tutoring">一对一辅导</option>
+                                    </select>
+                                </div>
+                                <div class="form-hint">选择最适合此项任务的分类</div>
                             </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="taskDescription">
+                                <i class="fas fa-align-left"></i>
+                                任务简介 *
+                            </label>
+                            <textarea id="taskDescription" class="form-control" rows="3" required>协助主讲教师完成每周实验课教学任务，指导学生完成计算机视觉实验项目</textarea>
+                            <div class="form-hint">简要描述任务的主要内容和目标，不超过200字</div>
                         </div>
                     </div>
                     
-                    <!-- 人员与时间 -->
-                    <div class="form-section">
-                        <h3 class="section-title"><i class="fas fa-users"></i> 人员与时间要求</h3>
+                    <!-- 时间安排 -->
+                    <div class="edit-section">
+                        <h2 class="section-title">
+                            <i class="far fa-calendar-alt"></i>
+                            时间安排
+                        </h2>
                         
-                        <div class="form-row two-columns">
+                        <div class="form-grid">
                             <div class="form-group">
-                                <label for="requiredPeople">需求人数 <span class="required">*</span></label>
-                                <input type="number" id="requiredPeople" name="requiredPeople" 
+                                <label for="startDate">
+                                    <i class="fas fa-play-circle"></i>
+                                    开始日期 *
+                                </label>
+                                <input type="date" id="startDate" class="form-control" 
+                                       value="2024-01-01" required>
+                                <div class="form-hint">任务正式开始的日期</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="endDate">
+                                    <i class="fas fa-flag-checkered"></i>
+                                    截止日期 *
+                                </label>
+                                <input type="date" id="endDate" class="form-control" 
+                                       value="2024-06-30" required>
+                                <div class="form-hint">任务要求完成的最后期限</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="confirmDeadline">
+                                    <i class="fas fa-clock"></i>
+                                    确认截止日期 *
+                                </label>
+                                <input type="date" id="confirmDeadline" class="form-control" 
+                                       value="2024-01-10" required>
+                                <div class="form-hint">博士生确认接受任务的截止日期</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="workTime">
+                                <i class="fas fa-hourglass-half"></i>
+                                总工作量（小时） *
+                            </label>
+                            <input type="number" id="workTime" class="form-control" 
+                                   value="20" min="1" max="200" required>
+                            <div class="form-hint">预估完成任务需要的总工作时间</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 详细描述 -->
+                    <div class="edit-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-align-left"></i>
+                            详细描述
+                        </h2>
+                        
+                        <div class="form-group">
+                            <label for="detailedDescription">
+                                <i class="fas fa-tasks"></i>
+                                工作内容详情 *
+                            </label>
+                            <textarea id="detailedDescription" class="form-control" rows="8" required>本任务为《计算机视觉》课程的实验课助教工作，主要职责是协助主讲教师完成每周的实验课教学任务。
+
+具体工作内容：
+1. 每周二下午14:00-16:30，负责计算机视觉实验课的教学辅助
+2. 协助学生完成图像处理、特征提取、目标检测等实验项目
+3. 批改学生实验报告，并提供详细的反馈意见
+4. 解答学生在实验过程中遇到的问题，提供技术指导
+5. 维护实验课秩序，确保实验设备正常运行
+6. 每周提交实验课教学记录和总结
+
+课程信息：
+- 课程名称：计算机视觉（CS305）
+- 上课时间：每周二下午14:00-16:30
+- 上课地点：信息楼301实验室
+- 学生人数：45人
+- 课程周期：2023年9月5日 - 2023年12月26日</textarea>
+                            <div class="form-hint">详细描述任务的具体要求、职责和注意事项，可使用项目符号或编号列表</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 任职要求 -->
+                    <div class="edit-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-user-check"></i>
+                            任职要求
+                        </h2>
+                        
+                        <div class="form-group">
+                            <textarea id="requirements" class="form-control" rows="5">1. 计算机视觉或相关领域博士研究生，具备扎实的图像处理基础知识
+2. 熟悉OpenCV、PyTorch/TensorFlow等计算机视觉相关工具和框架
+3. 具有良好的沟通能力和教学热情，能够耐心指导学生
+4. 每周能够保证至少3小时的备课和批改作业时间
+5. 有助教经验者优先考虑
+6. 能够参加学期初的助教培训会议</textarea>
+                            <div class="form-hint">列出对候选博士生的具体要求，每条建议单独成行</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 分配博士生 - 修改为对象筛选 -->
+                    <div class="edit-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-filter"></i>
+                            博士生筛选条件
+                        </h2>
+                        
+                        <div class="form-group">
+                            <label>
+                                <i class="fas fa-user-graduate"></i>
+                                筛选符合条件的博士生 *
+                            </label>
+                            <div class="criteria-selection">
+                                <div class="criteria-group">
+                                    <h4><i class="fas fa-star"></i> 岗位状况</h4>
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="experience" value="has-ta" checked>
+                                            已选上助教岗
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="experience" value="no-ta">
+                                            未选上助教岗
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" name="experience" value="current-task">
+                                            全部
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-hint">系统将根据筛选条件自动匹配合适的博士生</div>
+                        </div>
+                        
+                        <!-- 修改为需求人数 -->
+                        <div class="form-group">
+                            <label for="demandCount">
+                                <i class="fas fa-users"></i>
+                                需求人数 *
+                            </label>
+                            <div class="demand-input-group">
+                                <input type="number" id="demandCount" class="demand-input" 
                                        value="2" min="1" max="10" required>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="workHours">预计总工时 <span class="required">*</span></label>
-                                <input type="number" id="workHours" name="workHours" 
-                                       value="40" min="1" max="200" required>
-                            </div>
-                        </div>
-                        
-                        <div class="form-row two-columns">
-                            <div class="form-group">
-                                <label for="publishDate">发布日期</label>
-                                <input type="date" id="publishDate" name="publishDate" 
-                                       value="2024-05-15" disabled>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="deadline">截止日期 <span class="required">*</span></label>
-                                <input type="date" id="deadline" name="deadline" 
-                                       value="2024-06-15" required>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 任务详情 -->
-                    <div class="form-section">
-                        <h3 class="section-title"><i class="fas fa-clipboard-list"></i> 任务详情</h3>
-                        
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="taskDescription">任务描述 <span class="required">*</span></label>
-                                <textarea id="taskDescription" name="taskDescription" rows="6" required>
-负责每周二下午的实验课指导，协助学生完成图像处理实验，批改实验报告。需要熟悉Python编程和数据结构相关知识。
-                                </textarea>
-                            </div>
-                        </div>
-                        
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="requirements">具体要求</label>
-                                <textarea id="requirements" name="requirements" rows="4">
-1. 熟悉Python编程语言
-2. 了解数据结构与算法
-3. 具有良好的沟通能力
-4. 每周至少能保证4小时工作时间
-                                </textarea>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 津贴标准 -->
-                    <div class="form-section">
-                        <h3 class="section-title"><i class="fas fa-money-bill-wave"></i> 津贴标准</h3>
-                        
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="stipendRate">津贴标准 <span class="required">*</span></label>
-                                <div class="stipend-input-group">
-                                    <input type="number" id="stipendRate" name="stipendRate" 
-                                           value="40" min="20" max="100" step="5" required>
-                                    <span class="input-suffix">元/小时</span>
-                                </div>
-                                <div class="total-stipend-display">
-                                    预计总津贴: <span id="totalStipend">1,600</span> 元
+                                <div class="demand-buttons">
+                                    <button type="button" class="demand-btn" onclick="adjustDemand(-1)">-</button>
+                                    <button type="button" class="demand-btn" onclick="adjustDemand(1)">+</button>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 任务状态 -->
-                    <div class="form-section">
-                        <h3 class="section-title"><i class="fas fa-tasks"></i> 任务状态</h3>
-                        
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="taskStatus">当前状态</label>
-                                <select id="taskStatus" name="taskStatus">
-                                    <option value="pending" selected>待确认</option>
-                                    <option value="confirmed">已确认</option>
-                                    <option value="in_progress">进行中</option>
-                                    <option value="completed">已完成</option>
-                                    <option value="cancelled">已取消</option>
-                                </select>
-                            </div>
+                            <div class="form-hint">此项任务需要的博士生数量</div>
                         </div>
                         
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="statusReason">状态说明</label>
-                                <textarea id="statusReason" name="statusReason" rows="3" 
-                                          placeholder="如有状态变更，请说明原因..."></textarea>
+                        <div class="form-group">
+                            <label for="matchingCount">
+                                <i class="fas fa-user-check"></i>
+                                匹配结果预览
+                            </label>
+                            <div class="filter-selector">
+                                <div class="filter-selector-header">
+                                    <h4>符合筛选条件的博士生</h4>
+                                   
+                                </div>
+                                <div class="form-hint">
+                                    <i class="fas fa-info-circle"></i> 系统筛选出5名符合条件的博士生
+                                </div>
+                                
                             </div>
                         </div>
                     </div>
                     
-                    <!-- 表单操作 -->
-                    <div class="form-actions">
-                        <button type="button" class="btn btn-danger" onclick="showDeleteConfirm()">
-                            <i class="fas fa-trash"></i> 删除任务
-                        </button>
-                        <button type="button" class="btn btn-secondary" onclick="cancelEdit()">
-                            <i class="fas fa-times"></i> 取消
-                        </button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> 保存修改
+                    <!-- 工作细分 -->
+                    <div class="edit-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-tasks"></i>
+                            工作细分
+                        </h2>
+                        
+                        <div class="work-items" id="workItems">
+                            <div class="work-item" data-id="1">
+                                <div class="work-item-header">
+                                    <strong>实验课教学辅助</strong>
+                                    <div class="work-item-actions">
+                                        <button class="btn-work-action" onclick="editWorkItem(1)">
+                                            <i class="fas fa-edit"></i> 编辑
+                                        </button>
+                                        <button class="btn-work-action" onclick="removeWorkItem(1)">
+                                            <i class="fas fa-trash"></i> 删除
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>每周二下午14:00-16:30，负责计算机视觉实验课的教学辅助工作</div>
+                                <div style="margin-top: 5px; font-size: 13px; color: #7f8c8d;">
+                                    <i class="far fa-clock"></i> 预估时长：10小时
+                                </div>
+                            </div>
+                            
+                            <div class="work-item" data-id="2">
+                                <div class="work-item-header">
+                                    <strong>批改实验报告</strong>
+                                    <div class="work-item-actions">
+                                        <button class="btn-work-action" onclick="editWorkItem(2)">
+                                            <i class="fas fa-edit"></i> 编辑
+                                        </button>
+                                        <button class="btn-work-action" onclick="removeWorkItem(2)">
+                                            <i class="fas fa-trash"></i> 删除
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>每周批改45份实验报告，提供详细反馈意见</div>
+                                <div style="margin-top: 5px; font-size: 13px; color: #7f8c8d;">
+                                    <i class="far fa-clock"></i> 预估时长：8小时
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn-add-work" onclick="addWorkItem()">
+                            <i class="fas fa-plus"></i>
+                            添加工作项
                         </button>
                     </div>
-                </form>
+                    
+                    <!-- 其他设置 -->
+                    <div class="edit-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-cog"></i>
+                            其他设置
+                        </h2>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="taskStatus">
+                                    <i class="fas fa-toggle-on"></i>
+                                    任务状态
+                                </label>
+                                <div class="select-wrapper">
+                                    <!-- 修复：确保状态选项有完整文本 -->
+                                    <select id="taskStatus" class="form-control" style="width: 100%;">
+                                        <option value="draft">草稿</option>
+                                        <option value="published" selected>已发布</option>
+                                        <option value="closed">已关闭</option>
+                                        <option value="archived">已归档</option>
+                                        <option value="in_progress">进行中</option>
+                                        <option value="completed">已完成</option>
+                                        <option value="cancelled">已取消</option>
+                                    </select>
+                                </div>
+                                <div class="form-hint">控制任务是否对博士生可见</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactPerson">
+                                <i class="fas fa-user-tie"></i>
+                                联系人
+                            </label>
+                            <input type="text" id="contactPerson" class="form-control" 
+                                   value="李教授">
+                            <div class="form-hint">任务的主要联系人，通常为课程主讲教师</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contactEmail">
+                                <i class="fas fa-envelope"></i>
+                                联系邮箱 *
+                            </label>
+                            <input type="email" id="contactEmail" class="form-control" 
+                                   value="li.professor@university.edu" required>
+                            <div class="form-hint">用于博士生联系咨询的邮箱地址</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
     
-    <!-- 删除确认模态框 -->
-    <div class="modal-overlay" id="deleteModal" style="display: none;">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <h3><i class="fas fa-exclamation-triangle"></i> 确认删除</h3>
-                <button class="modal-close" onclick="closeDeleteModal()">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            <div class="modal-content">
-                <p>确定要删除任务 "<strong>《数据结构》课程助教 - 实验课指导</strong>" 吗？</p>
-                <div class="warning-message">
-                    <i class="fas fa-exclamation-circle"></i>
-                    <span>删除后将无法恢复，所有相关数据都将被清除。</span>
-                </div>
-                <div class="form-group">
-                    <label for="deleteReason">删除原因 <span class="required">*</span></label>
-                    <select id="deleteReason" required>
-                        <option value="">请选择删除原因</option>
-                        <option value="duplicate">重复发布</option>
-                        <option value="error">信息错误</option>
-                        <option value="cancelled">任务取消</option>
-                        <option value="other">其他原因</option>
-                    </select>
-                    <textarea id="deleteReasonDetail" rows="3" placeholder="请详细说明删除原因..." 
-                              style="display: none; margin-top: 10px;"></textarea>
-                </div>
-            </div>
-            <div class="modal-actions">
-                <button class="btn btn-secondary" onclick="closeDeleteModal()">
-                    取消
-                </button>
-                <button class="btn btn-danger" onclick="confirmDelete()">
-                    确认删除
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- 全局帮助中心/页脚 -->
     <div class="global-footer">
         <div class="footer-container">
@@ -333,8 +1177,572 @@
         </div>
     </div>
 
-    <script src="js/theme.js"></script>
-    <script src="js/task-edit.js"></script>
-    <script src="js/notification.js"></script>
+    <!-- 预览模态框 -->
+    <div class="modal-overlay" id="previewModal">
+        <div class="preview-modal">
+            <div class="preview-header">
+                <div class="preview-title">
+                    <i class="fas fa-eye"></i>
+                    任务预览
+                </div>
+                <button class="btn-edit-action" onclick="closePreview()" style="background: #f8f9fa; color: #2c3e50; border-color: #dee2e6;">
+                    <i class="fas fa-times"></i>
+                    关闭
+                </button>
+            </div>
+            
+            <div class="preview-content-container" id="previewContent">
+                <!-- 预览内容将通过JavaScript动态生成 -->
+            </div>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #f0f2f5; display: flex; justify-content: space-between;">
+                <button class="btn-edit-action btn-back" onclick="closePreview()">
+                    <i class="fas fa-arrow-left"></i>
+                    返回编辑
+                </button>
+                <button class="btn-edit-action btn-save" onclick="viewTaskDetail()">
+                    <i class="fas fa-external-link-alt"></i>
+                    查看完整详情
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 任务编辑页面脚本 - 修复版
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('任务编辑页面加载完成，开始初始化...');
+            
+            // 初始化表单验证
+            initFormValidation();
+            
+            // 初始化筛选条件
+            initFilterCriteria();
+            
+            // 设置默认日期
+            setDefaultDates();
+            
+            // 更新匹配人数显示
+            updateMatchCount();
+            
+            // 修复选择框样式
+            fixSelectBoxes();
+            
+            console.log('初始化完成');
+        });
+        
+        function fixSelectBoxes() {
+            // 确保选择框宽度正确
+            const selectBoxes = document.querySelectorAll('select.form-control');
+            selectBoxes.forEach(select => {
+                // 添加事件监听器以确保选项完整显示
+                select.addEventListener('focus', function() {
+                    this.style.width = '100%';
+                    this.style.backgroundColor = 'white';
+                });
+                
+                select.addEventListener('blur', function() {
+                    this.style.backgroundColor = '#f8fafc';
+                });
+            });
+        }
+        
+        function initFormValidation() {
+            const formControls = document.querySelectorAll('.form-control[required]');
+            formControls.forEach(control => {
+                control.addEventListener('blur', function() {
+                    validateField(this);
+                });
+                
+                control.addEventListener('input', function() {
+                    clearError(this);
+                });
+            });
+        }
+        
+        function initFilterCriteria() {
+            // 监听筛选条件变化
+            const criteriaInputs = document.querySelectorAll('.criteria-selection input[type="checkbox"]');
+            criteriaInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    updateMatchCount();
+                });
+            });
+            
+            // 监听需求人数变化
+            const demandInput = document.getElementById('demandCount');
+            demandInput.addEventListener('change', function() {
+                validateDemandCount();
+            });
+        }
+        
+        function updateMatchCount() {
+            // 模拟筛选结果计算
+            const selectedExperience = document.querySelectorAll('input[name="experience"]:checked').length;
+            
+            // 简单的匹配算法（实际项目中应该从服务器获取）
+            let matchCount = 5; // 基础匹配人数
+            
+            // 根据筛选条件调整匹配人数
+            if (selectedExperience === 1) {
+                matchCount = 3; // 如果只选择了一种，匹配人数减少
+            } else if (selectedExperience >= 2) {
+                matchCount = 8; // 选择多种，匹配人数增加
+            }
+            
+            // 确保不超过合理范围
+            matchCount = Math.min(matchCount, 15);
+            matchCount = Math.max(matchCount, 0);
+            
+            document.getElementById('matchCount').textContent = matchCount + '人';
+        }
+        
+        function validateDemandCount() {
+            const demandInput = document.getElementById('demandCount');
+            const value = parseInt(demandInput.value);
+            
+            if (isNaN(value) || value < 1) {
+                demandInput.value = 1;
+            } else if (value > 10) {
+                demandInput.value = 10;
+            }
+        }
+        
+        function adjustDemand(delta) {
+            const demandInput = document.getElementById('demandCount');
+            let value = parseInt(demandInput.value) + delta;
+            
+            if (value < 1) value = 1;
+            if (value > 10) value = 10;
+            
+            demandInput.value = value;
+            validateDemandCount();
+        }
+        
+        function validateField(field) {
+            const value = field.value.trim();
+            const errorId = field.id + 'Error';
+            const errorElement = document.getElementById(errorId);
+            
+            if (!value) {
+                showError(field, '此字段为必填项');
+                return false;
+            }
+            
+            // 特定字段验证
+            switch(field.id) {
+                case 'taskTitle':
+                    if (value.length < 5) {
+                        showError(field, '标题至少需要5个字符');
+                        return false;
+                    }
+                    if (value.length > 100) {
+                        showError(field, '标题不能超过100个字符');
+                        return false;
+                    }
+                    break;
+                case 'taskDescription':
+                    if (value.length < 10) {
+                        showError(field, '描述至少需要10个字符');
+                        return false;
+                    }
+                    if (value.length > 200) {
+                        showError(field, '描述不能超过200个字符');
+                        return false;
+                    }
+                    break;
+                case 'workTime':
+                    if (parseInt(value) < 1) {
+                        showError(field, '工作量必须大于0小时');
+                        return false;
+                    }
+                    if (parseInt(value) > 200) {
+                        showError(field, '工作量不能超过200小时');
+                        return false;
+                    }
+                    break;
+                case 'demandCount':
+                    if (parseInt(value) < 1) {
+                        showError(field, '需求人数必须至少1人');
+                        return false;
+                    }
+                    if (parseInt(value) > 10) {
+                        showError(field, '需求人数不能超过10人');
+                        return false;
+                    }
+                    break;
+                case 'contactEmail':
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(value)) {
+                        showError(field, '请输入有效的邮箱地址');
+                        return false;
+                    }
+                    break;
+            }
+            
+            clearError(field);
+            return true;
+        }
+        
+        function showError(field, message) {
+            field.classList.add('error');
+            const errorId = field.id + 'Error';
+            const errorElement = document.getElementById(errorId);
+            if (errorElement) {
+                errorElement.textContent = message;
+                errorElement.classList.add('show');
+            }
+        }
+        
+        function clearError(field) {
+            field.classList.remove('error');
+            const errorId = field.id + 'Error';
+            const errorElement = document.getElementById(errorId);
+            if (errorElement) {
+                errorElement.classList.remove('show');
+            }
+        }
+        
+        let workItemCounter = 2;
+        
+        function addWorkItem() {
+            const title = prompt('请输入工作项标题：');
+            if (!title) return;
+            
+            const description = prompt('请输入工作项描述：');
+            if (!description) return;
+            
+            const time = prompt('预估时长（小时）：');
+            if (!time || isNaN(time) || time <= 0) {
+                alert('请输入有效的时长');
+                return;
+            }
+            
+            workItemCounter++;
+            const workItem = document.createElement('div');
+            workItem.className = 'work-item';
+            workItem.setAttribute('data-id', workItemCounter);
+            workItem.innerHTML = `
+                <div class="work-item-header">
+                    <strong>${title}</strong>
+                    <div class="work-item-actions">
+                        <button class="btn-work-action" onclick="editWorkItem(${workItemCounter})">
+                            <i class="fas fa-edit"></i> 编辑
+                        </button>
+                        <button class="btn-work-action" onclick="removeWorkItem(${workItemCounter})">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+                <div>${description}</div>
+                <div style="margin-top: 5px; font-size: 13px; color: #7f8c8d;">
+                    <i class="far fa-clock"></i> 预估时长：${time}小时
+                </div>
+            `;
+            
+            document.getElementById('workItems').appendChild(workItem);
+        }
+        
+        function editWorkItem(id) {
+            const workItem = document.querySelector(`.work-item[data-id="${id}"]`);
+            if (!workItem) return;
+            
+            const title = workItem.querySelector('strong').textContent;
+            const description = workItem.querySelector('div:nth-child(2)').textContent;
+            const timeText = workItem.querySelector('div:nth-child(3)').textContent;
+            const time = timeText.match(/\d+/)[0];
+            
+            const newTitle = prompt('修改工作项标题：', title);
+            if (newTitle === null) return;
+            
+            const newDescription = prompt('修改工作项描述：', description);
+            if (newDescription === null) return;
+            
+            const newTime = prompt('修改预估时长（小时）：', time);
+            if (newTime === null || isNaN(newTime) || newTime <= 0) {
+                alert('请输入有效的时长');
+                return;
+            }
+            
+            workItem.querySelector('strong').textContent = newTitle;
+            workItem.querySelector('div:nth-child(2)').textContent = newDescription;
+            workItem.querySelector('div:nth-child(3)').innerHTML = 
+                `<i class="far fa-clock"></i> 预估时长：${newTime}小时`;
+        }
+        
+        function removeWorkItem(id) {
+            if (confirm('确定要删除这个工作项吗？')) {
+                const workItem = document.querySelector(`.work-item[data-id="${id}"]`);
+                if (workItem) {
+                    workItem.remove();
+                }
+            }
+        }
+        
+        function setDefaultDates() {
+            const today = new Date().toISOString().split('T')[0];
+            const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            const nextMonth = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            
+            document.getElementById('startDate').value = today;
+            document.getElementById('endDate').value = nextMonth;
+            document.getElementById('confirmDeadline').value = nextWeek;
+        }
+        
+        function validateForm() {
+            const requiredFields = document.querySelectorAll('.form-control[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!validateField(field)) {
+                    isValid = false;
+                }
+            });
+            
+            return isValid;
+        }
+        
+        function previewTask() {
+            console.log('预览任务');
+            
+            if (!validateForm()) {
+                alert('请先修正表单中的错误');
+                return;
+            }
+            
+            // 收集预览数据
+            const previewData = {
+                title: document.getElementById('taskTitle').value,
+                type: document.getElementById('taskType').value,
+                description: document.getElementById('taskDescription').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                workTime: document.getElementById('workTime').value,
+                detailedDescription: document.getElementById('detailedDescription').value,
+                requirements: document.getElementById('requirements').value,
+                demandCount: document.getElementById('demandCount').value,
+                status: document.getElementById('taskStatus').value,
+                contactPerson: document.getElementById('contactPerson').value,
+                contactEmail: document.getElementById('contactEmail').value,
+                experience: Array.from(document.querySelectorAll('input[name="experience"]:checked')).map(cb => cb.parentNode.textContent.trim())
+            };
+            
+            console.log('预览数据:', previewData);
+            
+            // 生成预览HTML
+            const previewContent = generatePreviewContent(previewData);
+            document.getElementById('previewContent').innerHTML = previewContent;
+            
+            // 显示预览模态框
+            document.getElementById('previewModal').classList.add('show');
+        }
+        
+        function generatePreviewContent(data) {
+            const typeLabels = {
+                'course': '课程助教',
+                'lab': '实验管理',
+                'research': '科研助理',
+                'admin': '行政助理',
+                'thesis': '论文指导',
+                'grading': '作业批改',
+                'tutoring': '一对一辅导'
+            };
+            
+            const statusLabels = {
+                'draft': '草稿',
+                'published': '已发布',
+                'closed': '已关闭',
+                'archived': '已归档',
+                'in_progress': '进行中',
+                'completed': '已完成',
+                'cancelled': '已取消'
+            };
+            
+            // 获取工作项
+            const workItems = Array.from(document.querySelectorAll('.work-item')).map(item => {
+                return {
+                    title: item.querySelector('strong').textContent,
+                    description: item.querySelector('div:nth-child(2)').textContent,
+                    time: item.querySelector('div:nth-child(3)').textContent.match(/\d+/)[0]
+                };
+            });
+            
+            return `
+                <div class="preview-content">
+                    <div class="preview-section">
+                        <h4>基本信息</h4>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
+                            <span class="preview-tag">${typeLabels[data.type] || data.type}</span>
+                            <span class="preview-tag" style="background: ${data.status === 'published' ? '#2ecc71' : 
+                                                              data.status === 'draft' ? '#f39c12' : 
+                                                              data.status === 'closed' ? '#e74c3c' : '#95a5a6'};">${statusLabels[data.status] || data.status}</span>
+                            <span class="preview-tag" style="background: #9b59b6;">需求人数：${data.demandCount}人</span>
+                        </div>
+                        <p><strong>任务标题：</strong>${data.title}</p>
+                        <p><strong>任务简介：</strong>${data.description}</p>
+                    </div>
+                    
+                    <div class="preview-section">
+                        <h4>时间安排</h4>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;">
+                            <div>
+                                <strong>开始日期：</strong><br>
+                                ${formatDate(data.startDate)}
+                            </div>
+                            <div>
+                                <strong>截止日期：</strong><br>
+                                ${formatDate(data.endDate)}
+                            </div>
+                            <div>
+                                <strong>总工作量：</strong><br>
+                                ${data.workTime} 小时
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-section">
+                        <h4>工作内容详情</h4>
+                        <div style="white-space: pre-line; background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            ${data.detailedDescription}
+                        </div>
+                        
+                        <h4 style="margin-top: 20px;">工作细分</h4>
+                        ${workItems.map(item => `
+                            <div style="background: #e8f4fd; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+                                <strong>${item.title}</strong>
+                                <p style="margin: 5px 0;">${item.description}</p>
+                                <small style="color: #7f8c8d;">${item.time}小时</small>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="preview-section">
+                        <h4>任职要求</h4>
+                        <div style="white-space: pre-line; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                            ${data.requirements}
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <strong>筛选条件：</strong>
+                            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px;">
+                                ${data.experience.map(exp => `<span class="preview-tag" style="background: #e67e22;">${exp}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-section">
+                        <h4>联系人信息</h4>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                            <p><strong>联系人：</strong> ${data.contactPerson}</p>
+                            <p><strong>联系邮箱：</strong> ${data.contactEmail}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-section" style="background: #e8f6f3; border-left-color: #1abc9c;">
+                        <h4><i class="fas fa-info-circle"></i> 预览说明</h4>
+                        <p>这是任务的预览效果，所有信息均基于当前表单内容生成。</p>
+                        <p>如需修改，请点击"返回编辑"按钮进行修改。</p>
+                        <p>确认无误后，可以点击"查看完整详情"进入正式的任务详情页面。</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+        
+        function closePreview() {
+            console.log('关闭预览');
+            document.getElementById('previewModal').classList.remove('show');
+        }
+        
+        // 查看任务详情（跳转到task-detail-admin.html?id=1）
+        function viewTaskDetail() {
+            console.log('查看任务详情，跳转到task-detail-admin.html?id=1');
+            closePreview();
+            // 这里在实际应用中应该保存任务，然后跳转
+            // 为了演示，我们直接跳转
+            window.location.href = 'task-detail-admin.html?id=1';
+        }
+        
+        function saveTask() {
+            console.log('保存任务');
+            
+            if (!validateForm()) {
+                alert('请先修正表单中的错误');
+                return;
+            }
+            
+            // 显示保存中状态
+            const saveBtn = document.querySelector('.btn-save');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 保存中...';
+            saveBtn.disabled = true;
+            
+            // 模拟保存过程
+            setTimeout(() => {
+                // 收集表单数据
+                const formData = {
+                    title: document.getElementById('taskTitle').value,
+                    type: document.getElementById('taskType').value,
+                    description: document.getElementById('taskDescription').value,
+                    startDate: document.getElementById('startDate').value,
+                    endDate: document.getElementById('endDate').value,
+                    workTime: document.getElementById('workTime').value,
+                    detailedDescription: document.getElementById('detailedDescription').value,
+                    requirements: document.getElementById('requirements').value,
+                    demandCount: document.getElementById('demandCount').value,
+                    status: document.getElementById('taskStatus').value,
+                    contactPerson: document.getElementById('contactPerson').value,
+                    contactEmail: document.getElementById('contactEmail').value,
+                    experience: Array.from(document.querySelectorAll('input[name="experience"]:checked')).map(cb => cb.value)
+                };
+                
+                console.log('保存的任务数据：', formData);
+                
+                // 在实际应用中，这里应该发送数据到服务器
+                // 模拟保存成功
+                alert('任务保存成功！');
+                
+                // 恢复按钮状态
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+                
+                // 重定向到任务列表
+                window.location.href = 'task-list-admin.html';
+            }, 1500);
+        }
+        
+        function cancelEdit() {
+            if (confirm('确定要取消编辑吗？未保存的更改将会丢失。')) {
+                window.history.back();
+            }
+        }
+        
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // 全局导出函数
+        window.previewTask = previewTask;
+        window.closePreview = closePreview;
+        window.viewTaskDetail = viewTaskDetail;
+        window.saveTask = saveTask;
+        window.cancelEdit = cancelEdit;
+        window.logout = logout;
+        window.addWorkItem = addWorkItem;
+        window.editWorkItem = editWorkItem;
+        window.removeWorkItem = removeWorkItem;
+        window.adjustDemand = adjustDemand;
+        
+        console.log('任务编辑页面脚本加载完成');
+    </script>
 </body>
 </html>

@@ -136,20 +136,20 @@ function updateNotificationCount() {
     }
 }
 
-function updateUsername() {
-    try {
-        const userData = localStorage.getItem('docim_user');
-        if (userData) {
-            const user = JSON.parse(userData);
-            const usernameElement = document.getElementById('username');
-            if (usernameElement) {
-                usernameElement.textContent = user.name + (user.role === 'admin' ? '教授' : '博士');
-            }
-        }
-    } catch (error) {
-        console.error('更新用户名失败:', error);
-    }
-}
+// function updateUsername() {
+//     try {
+//         const userData = localStorage.getItem('docim_user');
+//         if (userData) {
+//             const user = JSON.parse(userData);
+//             const usernameElement = document.getElementById('username');
+//             if (usernameElement) {
+//                 usernameElement.textContent = user.name + (user.role === 'admin' ? '教授' : '博士');
+//             }
+//         }
+//     } catch (error) {
+//         console.error('更新用户名失败:', error);
+//     }
+// }
 
 function bindEvents() {
     // 监听所有设置输入框的变化

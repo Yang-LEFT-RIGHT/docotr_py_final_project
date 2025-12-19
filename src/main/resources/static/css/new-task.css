@@ -1,4 +1,25 @@
-/* css/new-task.css - 发布新任务页面专用样式 */
+/* css/new-task.css - 修复布局版 */
+
+/* 返回首页按钮样式 */
+.back-to-home-btn {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.3s ease;
+    margin-right: 10px;
+}
+
+.back-to-home-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+}
 
 /* 表单容器优化 */
 .task-form {
@@ -7,7 +28,7 @@
     padding: 30px;
     box-shadow: var(--shadow-md);
     border: 1px solid var(--border-light);
-    max-width: 750px;
+    max-width: 100%;
     margin: 0 auto;
 }
 
@@ -18,19 +39,79 @@
     padding: 25px 30px;
     margin-bottom: 30px;
     color: white;
-    text-align: center;
 }
 
-.form-header .page-title {
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-title {
+    flex: 1;
+    min-width: 300px;
+}
+
+.header-title h1 {
     color: white;
     font-size: 22px;
     margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
-.form-header .page-subtitle {
+.header-subtitle {
     color: rgba(255, 255, 255, 0.85);
     font-size: 13px;
     margin-bottom: 0;
+}
+
+/* 统计容器 */
+.header-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-md);
+    padding: 15px 20px;
+    min-width: 120px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.85);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* 主要布局容器 */
+.form-layout-container {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 30px;
+    align-items: start;
+}
+
+/* 主表单区域 */
+.main-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
 /* 表单部分优化 */
@@ -38,7 +119,6 @@
     background-color: var(--bg-secondary);
     border-radius: var(--radius-md);
     padding: 20px;
-    margin-bottom: 20px;
     border: 1px solid var(--border-light);
     transition: all var(--transition-normal);
 }
@@ -84,7 +164,7 @@
 /* 调整两列布局的间距 */
 .form-row.two-columns {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: 1fr 1fr;
     gap: 20px;
 }
 
@@ -113,11 +193,7 @@
 }
 
 /* 输入框优化 */
-input[type="text"],
-input[type="number"],
-input[type="date"],
-select,
-textarea {
+.form-input {
     width: 100%;
     padding: 12px 16px;
     border: 1px solid var(--border-light);
@@ -131,16 +207,14 @@ textarea {
     font-family: inherit;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+.form-input:focus {
     outline: none;
     border-color: var(--secondary-color);
     box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
     background-color: white;
 }
 
-textarea {
+textarea.form-input {
     resize: vertical;
     min-height: 80px;
     height: auto;
@@ -149,7 +223,7 @@ textarea {
 }
 
 /* 选择框优化 */
-select {
+select.form-input {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237f8c8d' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 16px center;
@@ -159,7 +233,7 @@ select {
 }
 
 /* 数字输入框优化 */
-input[type="number"] {
+input[type="number"].form-input {
     text-align: center;
     font-weight: 600;
     color: var(--secondary-color);
@@ -174,25 +248,98 @@ input[type="number"] {
     padding-left: 4px;
 }
 
-/* 复选框优化 */
-.checkbox-label {
+/* 侧边栏信息区域 */
+.sidebar-info-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 20px;
+}
+
+.sidebar-card {
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-sm);
+}
+
+.card-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    cursor: pointer;
-    margin-bottom: 12px;
-    font-size: 13px;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.card-header i {
+    color: var(--secondary-color);
+    font-size: 14px;
+}
+
+.card-title {
+    font-size: 14px;
+    font-weight: 600;
     color: var(--text-primary);
-    padding: 8px 0;
+}
+
+/* 摘要列表 */
+.summary-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.summary-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.summary-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-align: right;
+}
+
+/* 复选框组 */
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.checkbox-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: var(--radius-sm);
     transition: all var(--transition-fast);
 }
 
 .checkbox-label:hover {
-    color: var(--secondary-color);
+    background-color: rgba(52, 152, 219, 0.05);
 }
 
 .checkbox-label input[type="checkbox"] {
-    margin: 0;
+    margin-right: 8px;
     width: 16px;
     height: 16px;
     border-radius: 4px;
@@ -206,28 +353,112 @@ input[type="number"] {
     border-color: var(--secondary-color);
 }
 
-.checkbox-label input[type="checkbox"]:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+.checkbox-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
 }
 
-/* 表单操作按钮优化 */
+.checkbox-hint {
+    font-size: 11px;
+    color: var(--text-light);
+    line-height: 1.4;
+}
+
+/* 帮助内容 */
+.help-content {
+    font-size: 12px;
+}
+
+.help-content p {
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.help-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.help-list li {
+    padding: 4px 0;
+    padding-left: 15px;
+    position: relative;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.help-list li:before {
+    content: "•";
+    color: var(--secondary-color);
+    position: absolute;
+    left: 0;
+}
+
+/* 修改表单操作区域 - 重点修复 */
 .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 15px;
-    padding-top: 25px;
-    margin-top: 20px;
-    border-top: 1px solid var(--border-light);
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    padding: 25px 30px;
+    margin-top: 30px;
+    border: 1px solid var(--border-light);
+    width: 100%;
+    box-sizing: border-box;
+    grid-column: 1 / -1; /* 跨所有列 */
 }
 
-/* 按钮组样式优化 */
-.btn-group {
+/* 添加容器确保内容正确排列 */
+.form-actions-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.actions-header {
+    margin-bottom: 10px;
+}
+
+.actions-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+}
+
+.actions-hint {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+/* 修改操作按钮区域 */
+.action-buttons {
     display: flex;
     gap: 12px;
-    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-start;
 }
 
+.action-help {
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-align: left;
+    order: 2; /* 将帮助文本放在中间 */
+}
+
+/* 发布按钮单独放置 */
+.publish-button-container {
+    order: 3; /* 将发布按钮放在最右边 */
+    margin-left: auto; /* 推到右侧 */
+}
+
+/* 按钮样式 */
 .btn {
     padding: 10px 24px;
     border-radius: var(--radius-md);
@@ -319,7 +550,7 @@ input[type="number"] {
 .success-icon {
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, var(--success-color), #27ae60);
+    background: linear-gradient(135deg, var(--secondary-color), #27ae60);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -330,22 +561,24 @@ input[type="number"] {
     animation: pulse 1s ease-in-out;
 }
 
-.success-modal h3 {
+.modal-title {
     font-size: 20px;
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 12px;
 }
 
-.success-modal p {
+.modal-text {
     color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.6;
     margin-bottom: 25px;
 }
 
-.success-modal .btn {
-    min-width: 120px;
+.modal-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
 }
 
 /* 动画效果 */
@@ -392,15 +625,55 @@ input[type="number"] {
 }
 
 /* 响应式设计优化 */
+@media (max-width: 1200px) {
+    .form-layout-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar-info-section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+        background: transparent;
+        padding: 0;
+    }
+    
+    .form-actions {
+        margin-top: 20px;
+    }
+}
+
+/* 响应式调整 */
 @media (max-width: 768px) {
     .task-form {
         padding: 20px;
-        margin: 0 10px;
     }
     
     .form-header {
         padding: 20px;
         margin-bottom: 20px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+    }
+    
+    .header-title {
+        min-width: auto;
+    }
+    
+    .header-stats {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .stat-item {
+        flex: 1;
+        min-width: auto;
+        padding: 12px 15px;
     }
     
     .form-row.two-columns {
@@ -409,17 +682,35 @@ input[type="number"] {
     }
     
     .form-actions {
-        flex-direction: column;
-        gap: 12px;
+        padding: 20px;
     }
     
-    .btn {
+    .form-actions-content {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+    
+    .publish-button-container {
+        order: 1; /* 在移动端，发布按钮放在最上面 */
+        margin-left: 0;
         width: 100%;
+    }
+    
+    .action-buttons {
+        order: 2;
+        justify-content: center;
+        width: 100%;
+    }
+    
+    .action-help {
+        order: 3;
+        text-align: center;
         justify-content: center;
     }
     
-    .form-section {
-        padding: 16px;
+    #publishBtn {
+        width: 100%;
     }
     
     .success-modal {
@@ -430,28 +721,32 @@ input[type="number"] {
 @media (max-width: 480px) {
     .task-form {
         padding: 16px;
-        margin: 0;
     }
     
     .form-header {
         padding: 16px;
     }
     
-    .form-header .page-title {
+    .header-title h1 {
         font-size: 18px;
     }
     
-    input[type="text"],
-    input[type="number"],
-    input[type="date"],
-    select,
-    textarea {
+    .header-stats {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .stat-item {
+        width: 100%;
+    }
+    
+    .form-input {
         padding: 10px 12px;
         font-size: 12px;
         height: 36px;
     }
     
-    textarea {
+    textarea.form-input {
         min-height: 60px;
     }
     
@@ -471,7 +766,32 @@ input[type="number"] {
         font-size: 24px;
     }
     
-    .success-modal h3 {
+    .modal-title {
         font-size: 16px;
+    }
+    
+    .form-actions {
+        padding: 16px;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    /* 调整返回首页按钮在小屏幕上的显示 */
+    .back-to-home-btn {
+        padding: 4px 8px;
+        font-size: 11px;
+        margin-right: 5px;
+    }
+    
+    .back-to-home-btn i {
+        font-size: 10px;
     }
 }

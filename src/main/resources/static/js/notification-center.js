@@ -17,6 +17,9 @@ class NotificationCenter {
                 return;
             }
             
+            // 🔥 新增：获取用户信息并更新导航栏
+            this.loadUserInfoAndUpdateNavigation();
+            
             // 绑定事件
             this.bindEvents();
             
@@ -34,6 +37,207 @@ class NotificationCenter {
         } catch (error) {
             console.error('NotificationCenter 初始化失败:', error);
             this.showError('页面初始化失败，请刷新重试');
+        }
+    }
+    
+    // 🔥 新增方法：获取用户信息并更新导航栏
+    loadUserInfoAndUpdateNavigation() {
+        try {
+            const userData = localStorage.getItem('docim_user');
+            if (!userData) {
+                console.warn('未找到用户数据');
+                return;
+            }
+            
+            const user = JSON.parse(userData);
+            console.log('当前用户:', user);
+            
+            // 判断是否是管理员（支持中文角色）
+            const isAdmin = (
+                user.role === 'admin' || 
+                user.role === '系统管理员' || 
+                user.role === '管理员'
+            );
+            
+            // 更新导航栏
+            this.updateNavigation(isAdmin, user);
+            
+        } catch (error) {
+            console.error('加载用户信息失败:', error);
+        }
+    }
+    
+    // 🔥 新增方法：更新导航栏
+    updateNavigation(isAdmin, user) {
+        // 更新顶部导航栏
+        this.updateTopBar(isAdmin, user);
+        
+        // 更新侧边栏
+        this.updateSidebar(isAdmin);
+        
+        // 更新页脚
+        this.updateFooter(isAdmin);
+        
+        // 更新用户名显示
+        this.updateUsernameDisplay(user);
+    }
+    
+    // 🔥 更新顶部导航栏
+    updateTopBar(isAdmin, user) {
+        const topBar = document.querySelector('.top-bar');
+        if (!topBar) return;
+        
+        // 更新Logo链接
+        const logo = topBar.querySelector('.logo');
+        if (logo) {
+            logo.href = isAdmin ? 'admin-dashboard.html' : 'student-dashboard.html';
+        }
+        
+        // 更新主导航
+        const mainNav = topBar.querySelector('.main-nav');
+        if (mainNav) {
+            if (isAdmin) {
+                mainNav.innerHTML = `
+                    <a href="admin-dashboard.html" class="nav-item">
+                        <i class="fas fa-tachometer-alt"></i> 工作台首页
+                    </a>
+                    <a href="admin-management.html" class="nav-item">
+                        <i class="fas fa-user-shield"></i> 管理员管理
+                    </a>
+                `;
+            } else {
+                mainNav.innerHTML = `
+                    <a href="student-dashboard.html" class="nav-item">
+                        <i class="fas fa-tasks"></i> 个人首页
+                    </a>
+                    <a href="profile.html" class="nav-item">
+                        <i class="fas fa-user-circle"></i> 个人信息
+                    </a>
+                `;
+            }
+        }
+        
+        // 更新用户信息
+        const userInfo = topBar.querySelector('.user-info');
+        if (userInfo) {
+            const roleBadge = userInfo.querySelector('.role-badge');
+            const usernameSpan = userInfo.querySelector('#username');
+            
+            if (roleBadge) {
+                roleBadge.textContent = isAdmin ? '管理员' : '博士生';
+            }
+            
+            if (usernameSpan && user.name) {
+                usernameSpan.textContent = isAdmin ? 
+                    user.name + '老师' : 
+                    user.name + '博士';
+            }
+        }
+    }
+    
+    // 🔥 更新侧边栏
+    updateSidebar(isAdmin) {
+        const sidebar = document.querySelector('.sidebar-nav');
+        if (!sidebar) return;
+        
+        if (isAdmin) {
+            sidebar.innerHTML = `
+                <a href="admin-dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>工作台首页</span>
+                </a>
+                <a href="task-list-admin.html" class="sidebar-item">
+                    <i class="fas fa-list-ul"></i>
+                    <span>任务管理</span>
+                </a>
+                <a href="student-list.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>博士生管理</span>
+                </a>
+                <a href="stats-overview.html" class="sidebar-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>统计分析</span>
+                </a>
+                <a href="system-settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>系统设置</span>
+                </a>
+                <a href="notification-center.html" class="sidebar-item active">
+                    <i class="fas fa-bell"></i>
+                    <span>通知中心</span>
+                    <span class="sidebar-badge" id="sidebarNotificationCount">3</span>
+                </a>
+            `;
+        } else {
+            sidebar.innerHTML = `
+                <a href="student-dashboard.html" class="sidebar-item">
+                    <i class="fas fa-home"></i>
+                    <span>工作台首页</span>
+                </a>
+                <a href="task-list.html" class="sidebar-item">
+                    <i class="fas fa-list-ul"></i>
+                    <span>任务列表</span>
+                </a>
+                <a href="statistics.html" class="sidebar-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>个人统计</span>
+                </a>
+                <a href="notification-center.html" class="sidebar-item active">
+                    <i class="fas fa-bell"></i>
+                    <span>通知中心</span>
+                    <span class="sidebar-badge" id="sidebarNotificationCount">3</span>
+                </a>
+            `;
+        }
+    }
+    
+    // 🔥 更新页脚
+    updateFooter(isAdmin) {
+        const footerGrid = document.querySelector('.footer-grid');
+        if (!footerGrid) return;
+        
+        if (isAdmin) {
+            footerGrid.innerHTML = `
+                <a href="admin-guide.html" class="footer-card">
+                    <h4><i class="fas fa-book"></i> 管理员指南</h4>
+                    <p>了解系统管理操作流程，快速上手使用各项功能</p>
+                </a>
+                
+                <a href="admin-manual.html" class="footer-card">
+                    <h4><i class="fas fa-file-alt"></i> 管理员手册</h4>
+                    <p>详细管理功能说明文档，包含所有操作步骤</p>
+                </a>
+                
+                <a href="admin-faq.html" class="footer-card">
+                    <h4><i class="fas fa-question-circle"></i> 常见问题</h4>
+                    <p>快速查找和解决管理中的常见问题</p>
+                </a>
+                
+                <a href="contact.html" class="footer-card">
+                    <h4><i class="fas fa-comments"></i> 联系反馈</h4>
+                    <p>获取技术支持，提交使用反馈、建议和问题报告</p>
+                </a>
+            `;
+        }
+    }
+    
+    // 🔥 更新用户名显示
+    updateUsernameDisplay(user) {
+        try {
+            const usernameElement = document.getElementById('username');
+            if (usernameElement && user.name) {
+                // 判断是否是管理员（支持中文角色）
+                const isAdmin = (
+                    user.role === 'admin' || 
+                    user.role === '系统管理员' || 
+                    user.role === '管理员'
+                );
+                usernameElement.textContent = isAdmin ? 
+                    user.name + '老师' : 
+                    user.name + '博士';
+            }
+        } catch (error) {
+            console.error('更新用户名显示失败:', error);
         }
     }
     

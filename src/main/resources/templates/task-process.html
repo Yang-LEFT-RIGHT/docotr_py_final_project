@@ -6,179 +6,1128 @@
     <title>处理任务申请 - DocIM Stipend</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/theme.css">
-    <link rel="stylesheet" href="css/task-process.css">
     <link rel="stylesheet" href="css/notification.css">
+    
+    <style>
+        /* 任务申请处理页面专用样式 */
+        .process-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 页面头部美化 - 与编辑/详情界面保持一致 */
+        .process-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 12px;
+            padding: 28px 32px;
+            margin-bottom: 25px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .process-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .process-title-section h1 {
+            color: white;
+            font-size: 22px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .process-breadcrumb {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .process-breadcrumb a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .process-breadcrumb a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        
+        .process-action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-process-action {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid;
+            font-size: 13px;
+            height: 40px;
+        }
+        
+        .btn-back {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-back:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+            background: linear-gradient(135deg, #27ae60, #219955);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: rgba(255, 255, 255, 0.9);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+            background: linear-gradient(135deg, #2980b9, #2573a7);
+        }
+        
+        /* 详情内容区域 */
+        .process-content {
+            background-color: white;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e8ed;
+        }
+        
+        .process-section {
+            margin-bottom: 32px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid #f0f2f5;
+            position: relative;
+        }
+        
+        .process-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 16px; /* 调整为小字号 */
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        .section-title i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        
+        /* 申请详情美化 */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+        
+        .detail-item label {
+            display: block;
+            font-size: 13px; /* 调整为小字号 */
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .applicant-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+        }
+        
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .student-details h4 {
+            font-size: 16px; /* 调整为小字号 */
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 6px;
+        }
+        
+        .student-details p {
+            font-size: 13px; /* 调整为小字号 */
+            color: #7f8c8d;
+            margin: 0;
+        }
+        
+        .reason-box {
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+            line-height: 1.6;
+            font-size: 13px; /* 调整为小字号 */
+            color: #2c3e50;
+        }
+        
+        .experience-list {
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+        }
+        
+        .experience-list ul {
+            margin-left: 20px;
+            margin-bottom: 0;
+        }
+        
+        .experience-list li {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 13px; /* 调整为小字号 */
+            line-height: 1.5;
+        }
+        
+        .experience-list li:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* 任务信息网格 */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-item {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #e1e8ed;
+        }
+        
+        .info-item label {
+            display: block;
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        
+        .info-item span {
+            display: block;
+            font-size: 14px; /* 调整为小字号 */
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        /* 处理意见表单 */
+        .radio-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .radio-label {
+            display: flex;
+            cursor: pointer;
+        }
+        
+        .radio-label input[type="radio"] {
+            display: none;
+        }
+        
+        .radio-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background-color: white;
+        }
+        
+        .radio-label input[type="radio"]:checked + .radio-content {
+            border-color: #3498db;
+            background-color: rgba(52, 152, 219, 0.05);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.1);
+        }
+        
+        .radio-label input[type="radio"]:checked + .radio-content.approve {
+            border-color: #2ecc71;
+            background-color: rgba(46, 204, 113, 0.05);
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.1);
+        }
+        
+        .radio-label input[type="radio"]:checked + .radio-content.reject {
+            border-color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.05);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.1);
+        }
+        
+        .radio-content i {
+            font-size: 24px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        
+        .radio-content.approve i {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .radio-content.reject i {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .radio-content div {
+            flex: 1;
+        }
+        
+        .radio-content strong {
+            display: block;
+            font-size: 15px; /* 调整为小字号 */
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        
+        .radio-content small {
+            display: block;
+            font-size: 12px; /* 调整为小字号 */
+            color: #7f8c8d;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 13px; /* 调整为小字号 */
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .required {
+            color: #e74c3c;
+            margin-left: 4px;
+        }
+        
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 13px; /* 调整为小字号 */
+            color: #2c3e50;
+            background-color: #f8fafc;
+            transition: all 0.3s ease;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        
+        .select-wrapper {
+            position: relative;
+        }
+        
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+            font-size: 10px;
+            pointer-events: none;
+        }
+        
+        select {
+            appearance: none;
+            padding-right: 45px;
+        }
+        
+        /* 操作按钮区域 */
+        .process-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 24px;
+            border-top: 1px solid #f0f2f5;
+            margin-top: 32px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid;
+            font-size: 13px; /* 调整为小字号 */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #495057;
+            border-color: #dee2e6;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: #3498db;
+            border-color: #3498db;
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+        }
+        
+        /* 处理历史美化 */
+        .history-list {
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+        }
+        
+        .history-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            border-bottom: 1px solid #e1e8ed;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+        
+        .history-icon.approved {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: #27ae60;
+        }
+        
+        .history-icon.rejected {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #c0392b;
+        }
+        
+        .history-icon.pending {
+            background-color: rgba(241, 196, 15, 0.1);
+            color: #f39c12;
+        }
+        
+        .history-content {
+            flex: 1;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        
+        .history-action {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px; /* 调整为小字号 */
+        }
+        
+        .history-time {
+            font-size: 12px; /* 调整为小字号 */
+            color: #7f8c8d;
+        }
+        
+        .history-details {
+            font-size: 13px; /* 调整为小字号 */
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .process-header {
+                padding: 20px;
+            }
+            
+            .process-header-top {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .process-action-buttons {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .process-content {
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 15px;
+            }
+            
+            .section-title i {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+            
+            .radio-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .process-actions {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .applicant-info {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="top-bar">
-        <!-- 顶部导航栏 -->
+        <a href="admin-dashboard.html" class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            <span>DocIM</span> Stipend
+        </a>
+        
+        <div class="main-nav">
+            <a href="admin-dashboard.html" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i> 工作台首页
+            </a>
+            <a href="admin-management.html" class="nav-item">
+                <i class="fas fa-user-shield"></i> 管理员管理
+            </a>
+        </div>
+        
+        <div class="top-tools">
+            <div class="user-info">
+                <span class="role-badge">管理员</span>
+                <span>李老师</span>
+            </div>
+            
+            <button class="notification-btn" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">5</span>
+            </button>
+            
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                退出
+            </button>
+        </div>
     </div>
 
     <div class="page-content">
         <div class="sidebar">
-            <!-- 侧边栏导航 -->
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>工作台首页</span>
+                </a>
+                <a href="task-list-admin.html" class="sidebar-item">
+                    <i class="fas fa-list-ul"></i>
+                    <span>任务管理</span>
+                </a>
+                <a href="student-list.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>博士生管理</span>
+                </a>
+                <a href="stats-overview.html" class="sidebar-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>统计分析</span>
+                </a>
+                <a href="system-settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>系统设置</span>
+                </a>
+                <a href="notification-center.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>通知中心</span>
+                    <span class="sidebar-badge" id="sidebarNotificationCount">5</span>
+                </a>
+            </nav>
         </div>
 
         <div class="content-area">
-            <div class="process-header">
-                <div class="header-left">
-                    <h1 class="page-title">处理任务申请</h1>
-                    <div class="application-info">
-                        <span class="task-name">《数据结构》课程助教</span>
-                        <span class="applicant">申请人: 张三博士</span>
-                        <span class="apply-time">申请时间: 2024-05-18 14:30</span>
+            <div class="process-container">
+                <!-- 页面头部 -->
+                <div class="process-header">
+                    <div class="process-header-top">
+                        <div class="process-title-section">
+                            <h1>
+                                <i class="fas fa-inbox"></i>
+                                处理任务申请
+                            </h1>
+                            <div class="process-breadcrumb">
+                                <a href="admin-dashboard.html">工作台</a> 
+                                <i class="fas fa-chevron-right" style="font-size: 10px;"></i> 
+                                <span>处理申请</span>
+                            </div>
+                        </div>
+                        
+                        <div class="process-action-buttons">
+                            <button class="btn-process-action btn-back" onclick="goBack()">
+                                <i class="fas fa-arrow-left"></i> 
+                                返回列表
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 申请信息摘要 -->
+                    <div class="task-meta-info" style="margin-top: 10px; color: white;">
+                        <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                            <div>
+                                <div style="font-size: 16px; font-weight: 600;">《数据结构》课程助教</div>
+                                <div style="font-size: 13px; opacity: 0.9; margin-top: 4px;">申请人: 张三博士 · 申请时间: 2024-05-18 14:30</div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <span style="background: rgba(255, 255, 255, 0.2); padding: 4px 12px; border-radius: 6px; font-size: 12px;">课程助教</span>
+                                <span style="background: rgba(46, 204, 113, 0.2); padding: 4px 12px; border-radius: 6px; font-size: 12px; color: #2ecc71;">待处理</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="header-actions">
-                    <span class="urgency-badge danger">今天过期</span>
-                </div>
-            </div>
-            
-            <div class="process-container">
-                <!-- 申请详情 -->
-                <div class="application-detail">
-                    <h3 class="section-title">申请详情</h3>
-                    
-                    <div class="detail-grid">
-                        <div class="detail-item">
-                            <label>申请人</label>
-                            <div class="applicant-info">
-                                <div class="student-avatar">张</div>
-                                <div class="student-details">
-                                    <h4>张三博士</h4>
-                                    <p>计算机科学与技术学院 · 2021级博士生</p>
+                
+                <!-- 处理内容区域 -->
+                <div class="process-content">
+                    <!-- 申请详情 -->
+                    <div class="process-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-file-alt"></i>
+                            申请详情
+                        </h3>
+                        
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label><i class="fas fa-user-graduate"></i> 申请人</label>
+                                <div class="applicant-info">
+                                    <div class="student-avatar">张</div>
+                                    <div class="student-details">
+                                        <h4>张三博士</h4>
+                                        <p>2021级博士生</p>
+                                        <p style="margin-top: 8px; font-size: 13px; color: #3498db;">
+                                            <i class="fas fa-envelope"></i> zhangsan@university.edu
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    
+                    <!-- 任务信息 -->
+                    <div class="process-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-tasks"></i>
+                            任务信息
+                        </h3>
                         
-                        <div class="detail-item">
-                            <label>申请理由</label>
-                            <div class="reason-box">
-                                <p>我对数据结构有深入的研究，曾担任相关课程的本科生助教，有丰富的教学经验。希望能够通过这个机会进一步提升教学能力。</p>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>任务标题</label>
+                                <span>《数据结构》课程助教 - 实验课指导</span>
                             </div>
-                        </div>
-                        
-                        <div class="detail-item">
-                            <label>相关经验</label>
-                            <div class="experience-list">
-                                <ul>
-                                    <li>2023年春季学期担任《算法设计》课程助教</li>
-                                    <li>参与数据结构相关科研项目2年</li>
-                                    <li>发表相关学术论文1篇</li>
-                                </ul>
+                            <div class="info-item">
+                                <label>任务类型</label>
+                                <span>课程助教</span>
+                            </div>
+                            <div class="info-item">
+                                <label>需求人数</label>
+                                <span>2人（已有1人确认）</span>
+                            </div>
+                            <div class="info-item">
+                                <label>预计工时</label>
+                                <span>40小时</span>
+                            </div>
+                            <div class="info-item">
+                                <label>截止日期</label>
+                                <span>2024-06-15</span>
+                            </div>
+                            <div class="info-item">
+                                <label>任务状态</label>
+                                <span>进行中</span>
+                            </div>
+                            <div class="info-item">
+                                <label>发布时间</label>
+                                <span>2024-05-10</span>
                             </div>
                         </div>
                     </div>
-                </div>
-                
-                <!-- 任务信息 -->
-                <div class="task-info-review">
-                    <h3 class="section-title">任务信息</h3>
                     
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <label>任务标题</label>
-                            <span>《数据结构》课程助教 - 实验课指导</span>
+                    <!-- 处理意见 -->
+                    <div class="process-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-edit"></i>
+                            处理意见
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-clipboard-check"></i> 处理结果 <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="result" value="approve" checked>
+                                    <span class="radio-content approve">
+                                        <i class="fas fa-check-circle"></i>
+                                        <div>
+                                            <strong>批准申请</strong>
+                                            <small>申请人将收到任务确认通知并开始工作</small>
+                                        </div>
+                                    </span>
+                                </label>
+                                
+                                <label class="radio-label">
+                                    <input type="radio" name="result" value="reject">
+                                    <span class="radio-content reject">
+                                        <i class="fas fa-times-circle"></i>
+                                        <div>
+                                            <strong>拒绝申请</strong>
+                                            <small>需要填写拒绝理由，申请人将收到通知</small>
+                                        </div>
+                                    </span>
+                                </label>
+                            </div>
                         </div>
-                        <div class="info-item">
-                            <label>任务类型</label>
-                            <span>课程助教</span>
+                        
+                        <div class="form-group" id="rejectReasonGroup" style="display: none;">
+                            <label for="rejectReason"><i class="fas fa-exclamation-triangle"></i> 拒绝理由 <span class="required">*</span></label>
+                            <div class="select-wrapper">
+                                <select id="rejectReason">
+                                    <option value="">请选择拒绝理由</option>
+                                    <option value="capacity">岗位已满员</option>
+                                    <option value="qualification">不符合资格要求</option>
+                                    <option value="schedule">时间安排冲突</option>
+                                    <option value="experience">相关经验不足</option>
+                                    <option value="other">其他原因</option>
+                                </select>
+                            </div>
+                            <textarea id="otherReason" rows="3" placeholder="请详细说明其他原因..." style="display: none; margin-top: 12px;"></textarea>
                         </div>
-                        <div class="info-item">
-                            <label>需求人数</label>
-                            <span>2人</span>
-                        </div>
-                        <div class="info-item">
-                            <label>预计工时</label>
-                            <span>40小时</span>
-                        </div>
-                        <div class="info-item">
-                            <label>截止日期</label>
-                            <span>2024-06-15</span>
-                        </div>
-                        <div class="info-item">
-                            <label>津贴标准</label>
-                            <span>40元/小时</span>
+                        <div class="process-actions">
+                            <button class="btn btn-primary" onclick="submitProcess()">
+                                <i class="fas fa-check"></i> 提交处理
+                            </button>
                         </div>
                     </div>
-                </div>
-                
-                <!-- 处理意见 -->
-                <div class="process-form">
-                    <h3 class="section-title">处理意见</h3>
+
                     
-                    <div class="form-group">
-                        <label>处理结果 <span class="required">*</span></label>
-                        <div class="radio-group">
-                            <label class="radio-label">
-                                <input type="radio" name="result" value="approve" checked>
-                                <span class="radio-content">
-                                    <i class="fas fa-check-circle"></i>
-                                    <div>
-                                        <strong>批准申请</strong>
-                                        <small>申请人将收到任务确认通知</small>
+                    <!-- 处理历史 -->
+                    <div class="process-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-history"></i>
+                            处理历史
+                        </h3>
+                        <div class="history-list">
+                            <div class="history-item">
+                                <div class="history-icon pending">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="history-content">
+                                    <div class="history-header">
+                                        <span class="history-action">提交申请</span>
+                                        <span class="history-time">2024-05-18 14:30</span>
                                     </div>
-                                </span>
-                            </label>
+                                    <div class="history-details">
+                                        申请人张三博士提交了任务申请
+                                    </div>
+                                </div>
+                            </div>
                             
-                            <label class="radio-label">
-                                <input type="radio" name="result" value="reject">
-                                <span class="radio-content">
-                                    <i class="fas fa-times-circle"></i>
-                                    <div>
-                                        <strong>拒绝申请</strong>
-                                        <small>需要填写拒绝理由</small>
+                            <div class="history-item">
+                                <div class="history-icon pending">
+                                    <i class="fas fa-inbox"></i>
+                                </div>
+                                <div class="history-content">
+                                    <div class="history-header">
+                                        <span class="history-action">进入待处理队列</span>
+                                        <span class="history-time">2024-05-18 14:31</span>
                                     </div>
-                                </span>
-                            </label>
+                                    <div class="history-details">
+                                        系统已接收申请，等待管理员处理
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="adminComment">处理意见</label>
-                        <textarea id="adminComment" rows="4" 
-                                  placeholder="填写处理意见或反馈建议..."></textarea>
-                    </div>
-                    
-                    <div class="form-group" id="rejectReasonGroup" style="display: none;">
-                        <label for="rejectReason">拒绝理由 <span class="required">*</span></label>
-                        <select id="rejectReason">
-                            <option value="">请选择拒绝理由</option>
-                            <option value="capacity">已满员</option>
-                            <option value="qualification">不符合资格要求</option>
-                            <option value="schedule">时间安排冲突</option>
-                            <option value="other">其他原因</option>
-                        </select>
-                        <textarea id="otherReason" rows="3" placeholder="其他原因说明..." style="display: none;"></textarea>
-                    </div>
-                </div>
-                
-                <!-- 操作按钮 -->
-                <div class="process-actions">
-                    <button class="btn btn-secondary" onclick="window.history.back()">
-                        <i class="fas fa-arrow-left"></i> 返回列表
-                    </button>
-                    <button class="btn btn-outline" onclick="deferProcessing()">
-                        <i class="fas fa-clock"></i> 稍后处理
-                    </button>
-                    <button class="btn btn-primary" onclick="submitProcess()">
-                        <i class="fas fa-check"></i> 提交处理
-                    </button>
-                </div>
-                
-                <!-- 处理历史 -->
-                <div class="process-history">
-                    <h3 class="section-title">处理历史</h3>
-                    <div class="history-list">
-                        <!-- 历史记录将通过JavaScript动态生成 -->
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    
+    <!-- 全局帮助中心/页脚 -->
+    <div class="global-footer">
+        <div class="footer-container">
+            <div class="footer-title">
+                <i class="fas fa-life-ring"></i> 帮助中心与支持
+            </div>
+            
+            <div class="footer-grid">
+                <a href="admin-guide.html" class="footer-card">
+                    <h4><i class="fas fa-book"></i> 管理员指南</h4>
+                    <p>了解系统管理操作流程，快速上手使用各项功能</p>
+                </a>
+                
+                <a href="admin-manual.html" class="footer-card">
+                    <h4><i class="fas fa-file-alt"></i> 管理员手册</h4>
+                    <p>详细管理功能说明文档，包含所有操作步骤</p>
+                </a>
+                
+                <a href="admin-faq.html" class="footer-card">
+                    <h4><i class="fas fa-question-circle"></i> 常见问题</h4>
+                    <p>快速查找和解决管理中的常见问题</p>
+                </a>
+                
+                <a href="contact.html" class="footer-card">
+                    <h4><i class="fas fa-comments"></i> 联系反馈</h4>
+                    <p>获取技术支持，提交使用反馈、建议和问题报告</p>
+                </a>
+            </div>
+        </div>
+    </div>
 
-    <script src="js/theme.js"></script>
-    <script src="js/task-process.js"></script>
-    <script src="js/notification.js"></script>
+    <script>
+        // 任务申请处理页面脚本
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('任务申请处理页面加载完成');
+            
+            // 初始化页面
+            initPage();
+            
+            // 绑定事件
+            bindEvents();
+        });
+        
+        function initPage() {
+            // 检查登录状态
+            checkLoginStatus();
+            
+            // 初始化表单交互
+            initFormInteractions();
+            
+            // 加载处理历史
+            loadProcessHistory();
+        }
+        
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('docim_user');
+            if (!savedUser) {
+                window.location.href = 'index.html';
+                return false;
+            }
+            return true;
+        }
+        
+        function initFormInteractions() {
+            // 处理结果选择事件
+            const resultRadios = document.querySelectorAll('input[name="result"]');
+            resultRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const rejectReasonGroup = document.getElementById('rejectReasonGroup');
+                    if (this.value === 'reject') {
+                        rejectReasonGroup.style.display = 'block';
+                    } else {
+                        rejectReasonGroup.style.display = 'none';
+                    }
+                });
+            });
+            
+            // 拒绝理由选择事件
+            const rejectReasonSelect = document.getElementById('rejectReason');
+            if (rejectReasonSelect) {
+                rejectReasonSelect.addEventListener('change', function() {
+                    const otherReasonTextarea = document.getElementById('otherReason');
+                    if (this.value === 'other') {
+                        otherReasonTextarea.style.display = 'block';
+                    } else {
+                        otherReasonTextarea.style.display = 'none';
+                    }
+                });
+            }
+        }
+        
+        function loadProcessHistory() {
+            // 这里可以从API加载处理历史
+            console.log('加载处理历史');
+            
+            // 模拟API调用
+            setTimeout(() => {
+                // 可以添加更多历史记录
+            }, 500);
+        }
+        
+        function bindEvents() {
+            // 可以添加更多事件绑定
+        }
+        
+        // 页面功能函数
+        function goBack() {
+            if (confirm('返回将不会保存当前的处理信息，确定要返回吗？')) {
+                window.location.href = 'admin-dashboard.html'; // 返回工作台
+            }
+        }
+        
+        function submitProcess() {
+            // 验证表单
+            if (!validateForm()) {
+                alert('请先完成必填项');
+                return;
+            }
+            
+            const result = document.querySelector('input[name="result"]:checked').value;
+            
+            const confirmMessage = result === 'approve' 
+                ? '确定要批准此申请吗？'
+                : '确定要拒绝此申请吗？';
+            
+            if (confirm(confirmMessage)) {
+                // 显示提交状态
+                const submitBtn = document.querySelector('.btn-primary');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 提交中...';
+                submitBtn.disabled = true;
+                
+                // 收集表单数据
+                const formData = {
+                    result: result,
+                    applicationId: getApplicationIdFromUrl() || 1,
+                    processedBy: '李老师',
+                    processedAt: new Date().toISOString()
+                };
+                
+                if (result === 'reject') {
+                    const rejectReason = document.getElementById('rejectReason').value;
+                    formData.rejectReason = rejectReason;
+                    
+                    if (rejectReason === 'other') {
+                        formData.otherReason = document.getElementById('otherReason').value.trim();
+                    }
+                }
+                
+                // 模拟API调用
+                setTimeout(() => {
+                    console.log('提交处理结果:', formData);
+                    
+                    // 显示成功消息
+                    alert(result === 'approve' ? '申请已批准！' : '申请已拒绝！');
+                    
+                    // 添加处理历史记录
+                    addHistoryEntry(formData);
+                    
+                    // 返回工作台
+                    window.location.href = 'admin-dashboard.html';
+                }, 1500);
+            }
+        }
+        
+        function validateForm() {
+            const result = document.querySelector('input[name="result"]:checked');
+            if (!result) {
+                alert('请选择处理结果');
+                return false;
+            }
+            
+            if (result.value === 'reject') {
+                const rejectReason = document.getElementById('rejectReason').value;
+                if (!rejectReason) {
+                    alert('请选择拒绝理由');
+                    return false;
+                }
+                
+                if (rejectReason === 'other') {
+                    const otherReason = document.getElementById('otherReason').value.trim();
+                    if (!otherReason) {
+                        alert('请填写其他原因说明');
+                        return false;
+                    }
+                }
+            }
+            
+            return true;
+        }
+        
+        function getApplicationIdFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+        
+        function addHistoryEntry(formData) {
+            const historyList = document.querySelector('.history-list');
+            if (!historyList) return;
+            
+            const now = new Date();
+            const timeString = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            
+            const actionText = formData.result === 'approve' ? '批准申请' : '拒绝申请';
+            const iconClass = formData.result === 'approve' ? 'approved' : 'rejected';
+            const iconIcon = formData.result === 'approve' ? 'fa-check-circle' : 'fa-times-circle';
+            
+            historyItem.innerHTML = `
+                <div class="history-icon ${iconClass}">
+                    <i class="fas ${iconIcon}"></i>
+                </div>
+                <div class="history-content">
+                    <div class="history-header">
+                        <span class="history-action">${actionText}</span>
+                        <span class="history-time">${timeString}</span>
+                    </div>
+                    <div class="history-details">
+                        ${formData.result === 'reject' ? formData.rejectReason : '管理员已批准此申请'}
+                    </div>
+                </div>
+            `;
+            
+            // 插入到历史列表顶部
+            historyList.insertBefore(historyItem, historyList.firstChild);
+        }
+        
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('docim_user');
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
 </body>
 </html>

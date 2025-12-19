@@ -144,7 +144,8 @@
                     </button>
                 </div>
             </div>
-            
+
+            <!-- 在admin-dashboard.html中，找到近期发布任务的区域，修改task-actions部分 -->
             <!-- 近期发布任务 -->
             <div class="section">
                 <div class="section-header">
@@ -186,9 +187,14 @@
                         </div>
                         
                         <div class="task-actions">
-                            <button class="btn btn-small btn-edit">编辑</button>
-                            <button class="btn btn-small btn-view">查看</button>
-                            <button class="btn btn-small btn-stats">统计</button>
+                            <!-- 修改这里：添加上跳转链接 -->
+                            <button class="btn btn-small btn-edit" onclick="window.location.href='task-edit.html?id=1'">
+                                编辑
+                            </button>
+                            <button class="btn btn-small btn-view" onclick="window.location.href='task-detail-admin.html?id=1'">
+                                查看
+                            </button>
+
                         </div>
                     </div>
                     
@@ -225,9 +231,14 @@
                         </div>
                         
                         <div class="task-actions">
-                            <button class="btn btn-small btn-edit">编辑</button>
-                            <button class="btn btn-small btn-view">查看</button>
-                            <button class="btn btn-small btn-stats">统计</button>
+                            <!-- 修改这里：添加上跳转链接 -->
+                            <button class="btn btn-small btn-edit" onclick="window.location.href='task-edit.html?id=2'">
+                                编辑
+                            </button>
+                            <button class="btn btn-small btn-view" onclick="window.location.href='task-detail-admin.html?id=2'">
+                                查看
+                            </button>
+
                         </div>
                     </div>
                     
@@ -264,14 +275,19 @@
                         </div>
                         
                         <div class="task-actions">
-                            <button class="btn btn-small btn-edit">编辑</button>
-                            <button class="btn btn-small btn-view">查看</button>
-                            <button class="btn btn-small btn-stats">统计</button>
+                            <!-- 修改这里：添加上跳转链接 -->
+                            <button class="btn btn-small btn-edit" onclick="window.location.href='task-edit.html?id=3'">
+                                编辑
+                            </button>
+                            <button class="btn btn-small btn-view" onclick="window.location.href='task-detail-admin.html?id=3'">
+                                查看
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
-            
+
+            <!-- 在admin-dashboard.html中，找到待处理任务的区域 -->
             <!-- 待处理任务 -->
             <div class="section" id="pending-tasks">
                 <div class="section-header">
@@ -291,7 +307,9 @@
                         </div>
                         <div class="task-action">
                             <span class="days-left warning">3天过期</span>
-                            <button class="btn btn-view-detail">处理</button>
+                            <button class="btn btn-view-detail" onclick="window.location.href='task-process.html'">
+                                处理
+                            </button>
                         </div>
                     </div>
                     
@@ -306,7 +324,9 @@
                         </div>
                         <div class="task-action">
                             <span class="days-left danger">今天过期</span>
-                            <button class="btn btn-view-detail">紧急处理</button>
+                            <button class="btn btn-view-detail" onclick="window.location.href='task-process.html'">
+                                紧急处理
+                            </button>
                         </div>
                     </div>
                     
@@ -321,13 +341,17 @@
                         </div>
                         <div class="task-action">
                             <span class="days-left">8天过期</span>
-                            <button class="btn btn-view-detail">处理</button>
+                            <button class="btn btn-view-detail" onclick="window.location.href='task-process.html'">
+                                处理
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+
     
     <!-- 全局帮助中心/页脚 -->
     <div class="global-footer">

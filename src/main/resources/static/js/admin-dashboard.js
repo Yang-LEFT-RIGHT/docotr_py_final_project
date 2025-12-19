@@ -30,21 +30,6 @@ function updateNotificationCount() {
     }
 }
 
-// function updateUsername() {
-//     try {
-//         const userData = localStorage.getItem('docim_user');
-//         if (userData) {
-//             const user = JSON.parse(userData);
-//             const usernameElement = document.getElementById('username');
-//             if (usernameElement) {
-//                 // 修改这里：将"教授"改为"老师"
-//                 usernameElement.textContent = user.name + (user.role === 'admin' ? '老师' : '博士');
-//             }
-//         }
-//     } catch (error) {
-//         console.error('更新用户名失败:', error);
-//     }
-// }
 
 function bindEvents() {
     // 统计卡片点击事件

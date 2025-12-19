@@ -395,3 +395,32 @@
         font-size: 11px; /* 在小屏幕时调整为11px */
     }
 }
+
+/* 添加到批量发布页面的CSS中 */
+.action-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-light);
+}
+
+/* 确保按钮有足够的间距 */
+.action-buttons .btn {
+    min-width: 120px;
+}
+
+/* 如果是响应式问题，添加这个 */
+@media (max-width: 768px) {
+    .action-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .action-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

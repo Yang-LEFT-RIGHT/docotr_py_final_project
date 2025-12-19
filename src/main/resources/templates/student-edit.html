@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑博士生信息 - DocIM Stipend</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/notification.css">
+    
+    <style>
+        /* 编辑博士生信息页面样式 */
+        .student-edit-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 编辑头部 */
+        .edit-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 10px;
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .edit-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .edit-title-section h1 {
+            color: white;
+            font-size: 20px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .edit-breadcrumb {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .edit-breadcrumb a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .edit-breadcrumb a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        
+        .edit-action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-edit-action {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid;
+            font-size: 13px;
+            height: 36px;
+            min-width: 100px;
+            justify-content: center;
+        }
+        
+        .btn-back {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-back:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-1px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(52, 152, 219, 0.3);
+            background: linear-gradient(135deg, #2980b9, #2573a7);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: #3498db;
+            border-color: #3498db;
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .btn-secondary {
+            background-color: #f8fafc;
+            color: #2c3e50;
+            border-color: #e1e8ed;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #eef2f7;
+            border-color: #d1d9e6;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2);
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            transform: translateY(-1px);
+        }
+        
+        /* 基本信息预览 */
+        .student-preview {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e8ed;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .student-avatar-preview {
+            text-align: center;
+            min-width: 100px;
+        }
+        
+        .student-avatar-edit {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: 600;
+            margin: 0 auto 10px;
+            border: 3px solid white;
+            box-shadow: 0 3px 10px rgba(52, 152, 219, 0.2);
+        }
+        
+        .change-avatar-btn {
+            background-color: transparent;
+            color: #3498db;
+            border: 1px solid #3498db;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .change-avatar-btn:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .student-preview-info {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .student-preview-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .student-preview-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .preview-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #7f8c8d;
+            font-size: 13px;
+        }
+        
+        .preview-meta-item i {
+            color: #3498db;
+            width: 14px;
+            font-size: 12px;
+        }
+        
+        /* 编辑表单区域 */
+        .edit-sections {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1e8ed;
+        }
+        
+        .edit-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        
+        .edit-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        .section-title i {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        /* 表单样式 */
+        .edit-form {
+            margin-top: 15px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .form-group label i {
+            color: #3498db;
+            width: 16px;
+        }
+        
+        .required {
+            color: #e74c3c;
+            margin-left: 3px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #2c3e50;
+            background-color: #f8fafc;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-control.error {
+            border-color: #e74c3c;
+        }
+        
+        .form-hint {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237f8c8d' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 12px;
+            padding-right: 35px;
+        }
+        
+        /* 密码生成按钮样式 */
+        .password-generate-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px 14px;
+            background-color: #f0f7ff;
+            border: 2px dashed #b3d9ff;
+            border-radius: 6px;
+            color: #3498db;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .password-generate-btn:hover {
+            background-color: #e1f0ff;
+            border-color: #80c3ff;
+        }
+        
+        /* 表单操作按钮 */
+        .form-actions {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f2f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .form-actions-left {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .form-actions-right {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .delete-confirm {
+            background-color: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .delete-confirm.show {
+            display: block;
+        }
+        
+        .delete-warning {
+            color: #e53e3e;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        /* 危险操作区域 */
+        .danger-zone {
+            background-color: #fff5f5;
+            border: 1px solid #fed7d7;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .edit-header {
+                padding: 16px;
+            }
+            
+            .edit-header-top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            
+            .edit-action-buttons {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .student-preview {
+                padding: 16px;
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .student-preview-info {
+                min-width: auto;
+                width: 100%;
+            }
+            
+            .student-preview-meta {
+                justify-content: center;
+            }
+            
+            .edit-sections {
+                padding: 20px;
+            }
+            
+            .section-title {
+                font-size: 15px;
+            }
+            
+            .section-title i {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .form-actions-left, .form-actions-right {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .btn-edit-action {
+                flex: 1;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .form-actions-left, .form-actions-right {
+                flex-direction: column;
+            }
+            
+            .student-preview-meta {
+                flex-direction: column;
+                gap: 8px;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <a href="admin-dashboard.html" class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            <span>DocIM</span> Stipend
+        </a>
+        
+        <div class="main-nav">
+            <a href="admin-dashboard.html" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i> 工作台首页
+            </a>
+            <a href="admin-management.html" class="nav-item">
+                <i class="fas fa-user-shield"></i> 管理员管理
+            </a>
+        </div>
+        
+        <div class="top-tools">
+            <div class="user-info">
+                <span class="role-badge">管理员</span>
+                <span>李老师</span>
+            </div>
+            
+            <button class="notification-btn" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationCount">5</span>
+            </button>
+            
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                退出
+            </button>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="admin-dashboard.html" class="sidebar-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>工作台首页</span>
+                </a>
+                <a href="task-list-admin.html" class="sidebar-item">
+                    <i class="fas fa-list-ul"></i>
+                    <span>任务管理</span>
+                </a>
+                <a href="student-list.html" class="sidebar-item">
+                    <i class="fas fa-users"></i>
+                    <span>博士生管理</span>
+                </a>
+                <a href="stats-overview.html" class="sidebar-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>统计分析</span>
+                </a>
+                <a href="system-settings.html" class="sidebar-item">
+                    <i class="fas fa-cog"></i>
+                    <span>系统设置</span>
+                </a>
+                <a href="notification-center.html" class="sidebar-item">
+                    <i class="fas fa-bell"></i>
+                    <span>通知中心</span>
+                    <span class="sidebar-badge" id="sidebarNotificationCount">5</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="content-area">
+            <div class="student-edit-container">
+                <!-- 编辑头部 -->
+                <div class="edit-header">
+                    <div class="edit-header-top">
+                        <div class="edit-title-section">
+                            <h1>
+                                <i class="fas fa-user-edit"></i>
+                                编辑博士生信息
+                            </h1>
+                            <div class="edit-breadcrumb">
+                                <a href="admin-dashboard.html">工作台</a> 
+                                <i class="fas fa-chevron-right" style="font-size: 9px;"></i> 
+                                <a href="student-list.html">博士生管理</a>
+                                <i class="fas fa-chevron-right" style="font-size: 9px;"></i>
+                                <a href="student-detail.html?id=2" id="studentDetailLink">李四博士</a>
+                                <i class="fas fa-chevron-right" style="font-size: 9px;"></i>
+                                <span>编辑信息</span>
+                            </div>
+                        </div>
+                        
+                        <div class="edit-action-buttons">
+                            <button class="btn-edit-action btn-back" onclick="goBack()">
+                                <i class="fas fa-arrow-left"></i>
+                                取消
+                            </button>
+                            <button class="btn-edit-action btn-primary" onclick="saveChanges()">
+                                <i class="fas fa-save"></i>
+                                保存修改
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 基本信息预览 -->
+                <div class="student-preview">
+                    <div class="student-avatar-preview">
+                        <div class="student-avatar-edit" id="studentAvatarPreview">
+                            <span>李</span>
+                        </div>
+                        <button class="change-avatar-btn" onclick="changeAvatar()">
+                            <i class="fas fa-camera"></i>
+                            更换头像
+                        </button>
+                    </div>
+                    
+                    <div class="student-preview-info">
+                        <div class="student-preview-name" id="studentNamePreview">李四博士</div>
+                        
+                        <div class="student-preview-meta">
+                            <div class="preview-meta-item">
+                                <i class="fas fa-id-card"></i>
+                                <span>学号：</span>
+                                <span id="studentIdPreview">2022180002</span>
+                            </div>
+                            <div class="preview-meta-item">
+                                <i class="fas fa-university"></i>
+                                <span>信息管理系</span>
+                            </div>
+                            <div class="preview-meta-item">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>导师：</span>
+                                <span id="supervisorPreview">张教授</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-hint">
+                            <i class="fas fa-info-circle"></i> 
+                            预览区域将根据您的修改实时更新
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 编辑表单区域 -->
+                <div class="edit-sections">
+                    <!-- 基本信息编辑 -->
+                    <div class="edit-section">
+                        <h3 class="section-title"><i class="fas fa-user-circle"></i> 基本信息</h3>
+                        <div class="edit-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="studentName">
+                                        <i class="fas fa-signature"></i>
+                                        姓名 <span class="required">*</span>
+                                    </label>
+                                    <input type="text" id="studentName" class="form-control" 
+                                           value="李四" required maxlength="20">
+                                    <div class="error-message" id="nameError"></div>
+                                    <div class="form-hint">请输入博士生的真实姓名</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="studentId">
+                                        <i class="fas fa-hashtag"></i>
+                                        学号 <span class="required">*</span>
+                                    </label>
+                                    <input type="text" id="studentId" class="form-control" 
+                                           value="2022180002" required maxlength="20">
+                                    <div class="error-message" id="idError"></div>
+                                    <div class="form-hint">请输入博士生的学号</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="enrollmentYear">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        入学年份 <span class="required">*</span>
+                                    </label>
+                                    <select id="enrollmentYear" class="form-control" required>
+                                        <option value="">请选择入学年份</option>
+                                        <option value="2024">2024级</option>
+                                        <option value="2023">2023级</option>
+                                        <option value="2022" selected>2022级</option>
+                                        <option value="2021">2021级</option>
+                                        <option value="2020">2020级</option>
+                                        <option value="2019">2019级</option>
+                                    </select>
+                                    <div class="error-message" id="yearError"></div>
+                                    <div class="form-hint">选择博士生的入学年份</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="programType">
+                                        <i class="fas fa-user-graduate"></i>
+                                        培养类型 <span class="required">*</span>
+                                    </label>
+                                    <select id="programType" class="form-control" required>
+                                        <option value="">请选择培养类型</option>
+                                        <option value="recruitment" selected>招考</option>
+                                        <option value="direct-phd">直博</option>
+                                        <option value="application-assessment">申请-考核制</option>
+                                    </select>
+                                    <div class="error-message" id="typeError"></div>
+                                    <div class="form-hint">选择博士生的培养类型</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="researchArea">
+                                        <i class="fas fa-flask"></i>
+                                        研究方向
+                                    </label>
+                                    <input type="text" id="researchArea" class="form-control" 
+                                           value="信息系统" maxlength="50">
+                                    <div class="form-hint">博士生的主要研究方向</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="supervisor">
+                                        <i class="fas fa-user-tie"></i>
+                                        导师 <span class="required">*</span>
+                                    </label>
+                                    <input type="text" id="supervisor" class="form-control" 
+                                           value="张教授" required maxlength="20">
+                                    <div class="error-message" id="supervisorError"></div>
+                                    <div class="form-hint">请输入博士生导师姓名</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="graduationDate">
+                                        <i class="fas fa-graduation-cap"></i>
+                                        预计毕业时间
+                                    </label>
+                                    <input type="month" id="graduationDate" class="form-control" 
+                                           value="2026-06">
+                                    <div class="form-hint">选择预计毕业的年月</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="studentStatus">
+                                        <i class="fas fa-toggle-on"></i>
+                                        学生状态 <span class="required">*</span>
+                                    </label>
+                                    <select id="studentStatus" class="form-control" required>
+                                        <option value="active" selected>在读</option>
+                                        <option value="graduated">已毕业</option>
+                                        <option value="suspended">休学</option>
+                                        <option value="withdrawn">退学</option>
+                                        <option value="other">其他</option>
+                                    </select>
+                                    <div class="error-message" id="statusError"></div>
+                                    <div class="form-hint">选择博士生当前状态</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 联系信息编辑 -->
+                    <div class="edit-section">
+                        <h3 class="section-title"><i class="fas fa-address-book"></i> 联系信息</h3>
+                        <div class="edit-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="studentEmail">
+                                        <i class="fas fa-envelope"></i>
+                                        邮箱地址 <span class="required">*</span>
+                                    </label>
+                                    <input type="email" id="studentEmail" class="form-control" 
+                                           value="lisi.student@university.edu" required maxlength="100">
+                                    <div class="error-message" id="emailError"></div>
+                                    <div class="form-hint">请输入有效的邮箱地址</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="studentPhone">
+                                        <i class="fas fa-mobile-alt"></i>
+                                        手机号码 <span class="required">*</span>
+                                    </label>
+                                    <input type="tel" id="studentPhone" class="form-control" 
+                                           value="138-0013-8000" required maxlength="20">
+                                    <div class="error-message" id="phoneError"></div>
+                                    <div class="form-hint">请输入手机号码</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="wechatId">
+                                        <i class="fab fa-weixin"></i>
+                                        微信号
+                                    </label>
+                                    <input type="text" id="wechatId" class="form-control" 
+                                           value="lisi_phd" maxlength="30">
+                                    <div class="form-hint">用于紧急联系或工作沟通</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 账户设置 -->
+                    <div class="edit-section">
+                        <h3 class="section-title"><i class="fas fa-cog"></i> 账户设置</h3>
+                        <div class="edit-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="accountStatus">
+                                        <i class="fas fa-user-check"></i>
+                                        账户状态 <span class="required">*</span>
+                                    </label>
+                                    <select id="accountStatus" class="form-control" required>
+                                        <option value="active" selected>正常</option>
+                                        <option value="disabled">禁用</option>
+                                        <option value="pending">待激活</option>
+                                    </select>
+                                    <div class="error-message" id="accountStatusError"></div>
+                                    <div class="form-hint">控制博士生账户的登录权限</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="passwordReset">
+                                        <i class="fas fa-key"></i>
+                                        密码重置
+                                    </label>
+                                    <input type="text" id="newPassword" class="form-control" 
+                                           placeholder="新密码（留空则不修改）" maxlength="30" readonly>
+                                    <button type="button" class="password-generate-btn" onclick="generatePassword()">
+                                        <i class="fas fa-key"></i>
+                                        生成随机密码
+                                    </button>
+                                    <div class="form-hint">点击按钮生成随机密码，请将密码安全地告知学生</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 表单操作区域（优化版） -->
+                    <div class="form-actions">
+                        <div class="form-actions-left">
+                            <button type="button" class="btn-edit-action btn-secondary" onclick="exportStudentData()">
+                                <i class="fas fa-file-export"></i>
+                                导出数据
+                            </button>
+                            <button type="button" class="btn-edit-action btn-outline" onclick="resetForm()">
+                                <i class="fas fa-undo"></i>
+                                重置
+                            </button>
+                        </div>
+                        
+                        <div class="form-actions-right">
+                            <button type="button" class="btn-edit-action btn-back" onclick="goBack()">
+                                <i class="fas fa-times"></i>
+                                取消
+                            </button>
+                            <button type="button" class="btn-edit-action btn-primary" onclick="saveChanges()">
+                                <i class="fas fa-save"></i>
+                                保存修改
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 危险操作区域（单独放置） -->
+                    <div class="danger-zone">
+                        <div class="section-title" style="color: #e74c3c; border-bottom-color: #fed7d7;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            危险操作
+                        </div>
+                        
+                        <div style="margin-top: 15px;">
+                            <div style="color: #e53e3e; font-weight: 600; margin-bottom: 10px; font-size: 13px;">
+                                <i class="fas fa-exclamation-circle"></i>
+                                警告：删除操作不可逆，请谨慎操作
+                            </div>
+                            
+                            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                <button type="button" class="btn-edit-action btn-outline" onclick="toggleDeleteConfirm()" 
+                                        style="background-color: transparent; color: #e74c3c; border-color: #e74c3c;">
+                                    <i class="fas fa-trash-alt"></i>
+                                    删除博士生
+                                </button>
+                            </div>
+                            
+                            <div class="delete-confirm" id="deleteConfirm">
+                                <div class="delete-warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    确定要删除此博士生账户吗？
+                                </div>
+                                <div style="margin-bottom: 10px; font-size: 13px; color: #4a5568;">
+                                    这将永久删除该博士生的所有数据，包括任务记录和个人信息。此操作不可撤销。
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <button type="button" class="btn-outline" onclick="toggleDeleteConfirm()" 
+                                            style="font-size: 12px; padding: 6px 12px;">
+                                        取消
+                                    </button>
+                                    <button type="button" class="btn-danger" onclick="deleteStudent()" 
+                                            style="font-size: 12px; padding: 6px 12px;">
+                                        <i class="fas fa-trash-alt"></i>
+                                        确认删除
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 全局帮助中心/页脚 -->
+    <div class="global-footer">
+        <div class="footer-container">
+            <div class="footer-title">
+                <i class="fas fa-life-ring"></i> 帮助中心与支持
+            </div>
+            
+            <div class="footer-grid">
+                <a href="admin-guide.html" class="footer-card">
+                    <h4><i class="fas fa-book"></i> 管理员指南</h4>
+                    <p>了解系统管理操作流程，快速上手使用各项功能</p>
+                </a>
+                
+                <a href="admin-manual.html" class="footer-card">
+                    <h4><i class="fas fa-file-alt"></i> 管理员手册</h4>
+                    <p>详细管理功能说明文档，包含所有操作步骤</p>
+                </a>
+                
+                <a href="admin-faq.html" class="footer-card">
+                    <h4><i class="fas fa-question-circle"></i> 常见问题</h4>
+                    <p>快速查找和解决管理中的常见问题</p>
+                </a>
+                
+                <a href="contact.html" class="footer-card">
+                    <h4><i class="fas fa-comments"></i> 联系反馈</h4>
+                    <p>获取技术支持，提交使用反馈、建议和问题报告</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 编辑博士生信息页面脚本
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('编辑博士生信息页面加载完成');
+            
+            // 初始化页面
+            initPage();
+            
+            // 绑定事件
+            bindEvents();
+        });
+        
+        function initPage() {
+            // 检查登录状态
+            checkLoginStatus();
+            
+            // 解析URL参数获取学生ID
+            const urlParams = new URLSearchParams(window.location.search);
+            const studentId = urlParams.get('id');
+            
+            if (studentId) {
+                console.log(`编辑学生ID: ${studentId} 的信息`);
+                document.title = `编辑博士生信息 - ID: ${studentId} - DocIM Stipend`;
+                
+                // 更新详情页链接
+                const detailLink = document.getElementById('studentDetailLink');
+                if (detailLink) {
+                    detailLink.href = `student-detail.html?id=${studentId}`;
+                }
+                
+                // 加载学生数据
+                loadStudentData(studentId);
+            } else {
+                console.log('未指定学生ID，使用默认数据');
+            }
+        }
+        
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('docim_user');
+            if (!savedUser) {
+                window.location.href = 'index.html';
+                return false;
+            }
+            return true;
+        }
+        
+        function bindEvents() {
+            // 实时更新预览
+            const formInputs = document.querySelectorAll('#studentName, #supervisor, #studentId');
+            formInputs.forEach(input => {
+                input.addEventListener('input', updatePreview);
+            });
+            
+            // 表单验证
+            const requiredInputs = document.querySelectorAll('.form-control[required]');
+            requiredInputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+                
+                input.addEventListener('input', function() {
+                    clearError(this);
+                });
+            });
+        }
+        
+        function loadStudentData(studentId) {
+            // 根据学生ID加载数据
+            const students = {
+                '1': {
+                    name: '张三',
+                    avatar: '张',
+                    id: '2401111713',
+                    email: 'zhangsan@university.edu.cn',
+                    phone: '138-0013-8001',
+                    supervisor: '李教授',
+                    year: '2023',
+                    research: '人工智能与机器学习',
+                    type: 'recruitment',
+                    graduation: '2026-06',
+                    status: 'active',
+                    wechat: 'zhangsan_ai',
+                    accountStatus: 'active'
+                },
+                '2': {
+                    name: '李四',
+                    avatar: '李',
+                    id: '2022180002',
+                    email: 'lisi.student@university.edu',
+                    phone: '138-0013-8000',
+                    supervisor: '张教授',
+                    year: '2022',
+                    research: '信息系统',
+                    type: 'recruitment',
+                    graduation: '2026-06',
+                    status: 'active',
+                    wechat: 'lisi_phd',
+                    accountStatus: 'active'
+                }
+            };
+            
+            const student = students[studentId] || students['2']; // 默认为李四
+            
+            // 填充表单数据
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('studentId').value = student.id;
+            document.getElementById('studentEmail').value = student.email;
+            document.getElementById('studentPhone').value = student.phone;
+            document.getElementById('supervisor').value = student.supervisor;
+            document.getElementById('researchArea').value = student.research;
+            document.getElementById('graduationDate').value = student.graduation;
+            document.getElementById('wechatId').value = student.wechat;
+            
+            // 设置下拉菜单选项
+            document.getElementById('enrollmentYear').value = student.year;
+            document.getElementById('programType').value = student.type;
+            document.getElementById('studentStatus').value = student.status;
+            document.getElementById('accountStatus').value = student.accountStatus;
+            
+            // 更新预览
+            updatePreview();
+        }
+        
+        function updatePreview() {
+            // 更新预览区域的信息
+            const name = document.getElementById('studentName').value || '李四';
+            const id = document.getElementById('studentId').value || '2022180002';
+            const supervisor = document.getElementById('supervisor').value || '张教授';
+            
+            // 更新姓名
+            document.getElementById('studentNamePreview').textContent = name + '博士';
+            
+            // 更新学号
+            document.getElementById('studentIdPreview').textContent = id;
+            
+            // 更新导师
+            document.getElementById('supervisorPreview').textContent = supervisor;
+            
+            // 更新头像的首字母
+            const avatarElement = document.getElementById('studentAvatarPreview');
+            if (avatarElement && name) {
+                const firstNameChar = name.charAt(0);
+                avatarElement.innerHTML = `<span>${firstNameChar}</span>`;
+            }
+        }
+        
+        function validateField(input) {
+            const fieldId = input.id;
+            const value = input.value.trim();
+            const errorElement = document.getElementById(`${fieldId}Error`);
+            
+            // 清除之前的错误状态
+            input.classList.remove('error');
+            
+            // 跳过非必填且为空的情况
+            if (!input.required && value === '') {
+                return true;
+            }
+            
+            let isValid = true;
+            let errorMessage = '';
+            
+            switch(fieldId) {
+                case 'studentName':
+                    if (value === '') {
+                        errorMessage = '姓名不能为空';
+                        isValid = false;
+                    } else if (value.length < 2) {
+                        errorMessage = '姓名至少需要2个字符';
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 'studentId':
+                    if (value === '') {
+                        errorMessage = '学号不能为空';
+                        isValid = false;
+                    } else if (!/^\d{10,15}$/.test(value)) {
+                        errorMessage = '学号应为10-15位数字';
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 'studentEmail':
+                    if (value === '') {
+                        errorMessage = '邮箱地址不能为空';
+                        isValid = false;
+                    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                        errorMessage = '请输入有效的邮箱地址';
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 'studentPhone':
+                    if (value === '') {
+                        errorMessage = '手机号码不能为空';
+                        isValid = false;
+                    } else if (!/^[\d\s\-\(\)]{10,20}$/.test(value)) {
+                        errorMessage = '请输入有效的手机号码';
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 'supervisor':
+                    if (value === '') {
+                        errorMessage = '导师姓名不能为空';
+                        isValid = false;
+                    }
+                    break;
+            }
+            
+            if (!isValid) {
+                input.classList.add('error');
+                if (errorElement) {
+                    errorElement.textContent = errorMessage;
+                    errorElement.classList.add('show');
+                }
+            } else {
+                if (errorElement) {
+                    errorElement.classList.remove('show');
+                }
+            }
+            
+            return isValid;
+        }
+        
+        function clearError(input) {
+            input.classList.remove('error');
+            const fieldId = input.id;
+            const errorElement = document.getElementById(`${fieldId}Error`);
+            if (errorElement) {
+                errorElement.classList.remove('show');
+            }
+        }
+        
+        function validateForm() {
+            const requiredInputs = document.querySelectorAll('.form-control[required]');
+            let isValid = true;
+            
+            requiredInputs.forEach(input => {
+                if (!validateField(input)) {
+                    isValid = false;
+                }
+            });
+            
+            return isValid;
+        }
+        
+        // 页面功能函数
+        function goBack() {
+            if (hasUnsavedChanges()) {
+                if (confirm('您有未保存的修改，确定要离开吗？')) {
+                    window.history.back();
+                }
+            } else {
+                window.history.back();
+            }
+        }
+        
+        function saveChanges() {
+            if (!validateForm()) {
+                alert('请检查表单中的错误，所有必填项都需要正确填写');
+                return;
+            }
+            
+            // 收集表单数据
+            const formData = {
+                id: document.getElementById('studentId').value.trim(),
+                name: document.getElementById('studentName').value.trim(),
+                email: document.getElementById('studentEmail').value.trim(),
+                phone: document.getElementById('studentPhone').value.trim(),
+                supervisor: document.getElementById('supervisor').value.trim(),
+                enrollmentYear: document.getElementById('enrollmentYear').value,
+                researchArea: document.getElementById('researchArea').value.trim(),
+                programType: document.getElementById('programType').value,
+                graduationDate: document.getElementById('graduationDate').value,
+                studentStatus: document.getElementById('studentStatus').value,
+                wechatId: document.getElementById('wechatId').value.trim(),
+                accountStatus: document.getElementById('accountStatus').value,
+                password: document.getElementById('newPassword').value.trim()
+            };
+            
+            console.log('保存博士生信息:', formData);
+            
+            // 显示保存成功消息
+            alert('博士生信息已成功保存！');
+            
+            // 模拟API调用
+            setTimeout(() => {
+                // 跳转回详情页面
+                const studentId = getStudentId();
+                window.location.href = `student-detail.html?id=${studentId}`;
+            }, 500);
+        }
+        
+        function resetForm() {
+            if (confirm('确定要重置表单吗？所有修改都将丢失。')) {
+                loadStudentData(getStudentId());
+                document.getElementById('newPassword').value = '';
+                alert('表单已重置为原始值');
+            }
+        }
+        
+        function changeAvatar() {
+            alert('头像更换功能开发中，目前使用姓名首字母作为头像');
+            // 实际实现中，这里可以上传图片文件
+        }
+        
+        function generatePassword() {
+            // 生成随机密码
+            const length = 12;
+            const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+            let password = "";
+            
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * charset.length);
+                password += charset[randomIndex];
+            }
+            
+            // 设置密码字段
+            document.getElementById('newPassword').value = password;
+            
+            // 显示提示
+            alert(`已生成随机密码：${password}\n请确保将密码安全地告知学生。`);
+        }
+        
+        function exportStudentData() {
+            const studentId = getStudentId();
+            const studentName = document.getElementById('studentName').value || '该学生';
+            
+            // 显示导出提示
+            alert(`正在导出博士生"${studentName}" (ID: ${studentId}) 的数据...\n数据导出功能正在开发中。`);
+            // 实际实现中，这里可以生成Excel/PDF文件
+        }
+        
+        function toggleDeleteConfirm() {
+            const confirmDiv = document.getElementById('deleteConfirm');
+            confirmDiv.classList.toggle('show');
+        }
+        
+        function deleteStudent() {
+            const studentId = getStudentId();
+            const studentName = document.getElementById('studentName').value || '该学生';
+            
+            const confirmDelete = confirm(`确定要永久删除博士生"${studentName}" (ID: ${studentId}) 吗？\n此操作不可撤销！`);
+            
+            if (confirmDelete) {
+                console.log(`删除博士生ID: ${studentId}`);
+                alert(`博士生"${studentName}"已成功删除`);
+                
+                // 模拟API调用后跳转回列表页
+                setTimeout(() => {
+                    window.location.href = 'student-list.html';
+                }, 500);
+            }
+        }
+        
+        function getStudentId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id') || '2'; // 默认为2
+        }
+        
+        function hasUnsavedChanges() {
+            // 检查是否有未保存的更改
+            // 这是一个简化的实现，实际中需要更复杂的逻辑
+            const originalData = {
+                name: '李四',
+                id: '2022180002',
+                email: 'lisi.student@university.edu'
+            };
+            
+            const currentData = {
+                name: document.getElementById('studentName').value.trim(),
+                id: document.getElementById('studentId').value.trim(),
+                email: document.getElementById('studentEmail').value.trim()
+            };
+            
+            return currentData.name !== originalData.name || 
+                   currentData.id !== originalData.id || 
+                   currentData.email !== originalData.email;
+        }
+        
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('docim_user');
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // 初始化通知功能
+        if (typeof initNotifications === 'function') {
+            initNotifications();
+        }
+    </script>
+</body>
+</html>

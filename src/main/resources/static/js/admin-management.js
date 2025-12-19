@@ -1,187 +1,52 @@
 // js/admin-management.js - 管理员管理页面JavaScript
 
-// 模拟的管理员数据
-const mockAdmins = [
+// 模拟的管理员数据 - 根据数据库结构
+let mockAdmins = [
     {
-        id: 1,
-        name: "李建国",
-        email: "li.jianguo@docim.edu.cn",
-        phone: "+86 138-0013-8000",
-        department: "计算机科学与技术学院",
-        username: "lijg",
-        role: "super",
-        status: "active",
-        lastLogin: "2024-03-15 10:30",
-        createdDate: "2021-03-15",
-        permissions: ["all"]
+        admin_id: 1,
+        username: "admin",
+        password_hash: "$2a$10$N9qo8uLOickgx2ZMRZoMye3Z7Jg.FQ3Jz7Jg.FQ3Jz7Jg.FQ3Jz7J",
+        role: "最高管理员",
+        email: "admin@docim.edu.cn",
+        created_at: "2024-01-15 10:30:00",
+        updated_at: "2024-03-15 14:20:00"
     },
     {
-        id: 2,
-        name: "王明",
-        email: "wang.ming@docim.edu.cn",
-        phone: "+86 138-0013-8001",
-        department: "软件学院",
-        username: "wangm",
-        role: "admin",
-        status: "active",
-        lastLogin: "2024-03-14 14:20",
-        createdDate: "2022-08-10",
-        permissions: ["task_view", "task_create", "task_edit", "student_view"]
+        admin_id: 2,
+        username: "manager1",
+        password_hash: "$2a$10$N9qo8uLOickgx2ZMRZoMye3Z7Jg.FQ3Jz7Jg.FQ3Jz7Jg.FQ3Jz7J",
+        role: "行政管理员",
+        email: "manager1@docim.edu.cn",
+        created_at: "2024-02-10 09:15:00",
+        updated_at: "2024-03-14 11:45:00"
     },
     {
-        id: 3,
-        name: "张伟",
-        email: "zhang.wei@docim.edu.cn",
-        phone: "+86 138-0013-8002",
-        department: "自动化系",
-        username: "zhangw",
-        role: "task",
-        status: "active",
-        lastLogin: "2024-03-13 09:15",
-        createdDate: "2023-01-20",
-        permissions: ["task_view", "task_create", "task_edit"]
+        admin_id: 3,
+        username: "manager2",
+        password_hash: "$2a$10$N9qo8uLOickgx2ZMRZoMye3Z7Jg.FQ3Jz7Jg.FQ3Jz7Jg.FQ3Jz7J",
+        role: "行政管理员",
+        email: "manager2@docim.edu.cn",
+        created_at: "2024-02-20 14:30:00",
+        updated_at: "2024-03-13 16:30:00"
     },
     {
-        id: 4,
-        name: "刘芳",
-        email: "liu.fang@docim.edu.cn",
-        phone: "+86 138-0013-8003",
-        department: "电子工程系",
-        username: "liuf",
-        role: "viewer",
-        status: "active",
-        lastLogin: "2024-03-12 11:45",
-        createdDate: "2023-05-15",
-        permissions: ["task_view", "student_view"]
-    },
-    {
-        id: 5,
-        name: "陈强",
-        email: "chen.qiang@docim.edu.cn",
-        phone: "+86 138-0013-8004",
-        department: "机械工程系",
-        username: "chenq",
-        role: "admin",
-        status: "inactive",
-        lastLogin: "2024-02-28 16:30",
-        createdDate: "2023-09-10",
-        permissions: ["task_view", "task_create", "student_view", "student_create"]
-    },
-    {
-        id: 6,
-        name: "赵敏",
-        email: "zhao.min@docim.edu.cn",
-        phone: "+86 138-0013-8005",
-        department: "建筑学院",
-        username: "zhaom",
-        role: "task",
-        status: "suspended",
-        lastLogin: "2024-02-15 13:20",
-        createdDate: "2023-11-05",
-        permissions: ["task_view", "task_edit"]
-    },
-    {
-        id: 7,
-        name: "孙伟",
-        email: "sun.wei@docim.edu.cn",
-        phone: "+86 138-0013-8006",
-        department: "数学科学系",
-        username: "sunw",
-        role: "viewer",
-        status: "active",
-        lastLogin: "2024-03-14 10:10",
-        createdDate: "2024-01-15",
-        permissions: ["task_view", "student_view"]
-    },
-    {
-        id: 8,
-        name: "周涛",
-        email: "zhou.tao@docim.edu.cn",
-        phone: "+86 138-0013-8007",
-        department: "物理系",
-        username: "zhout",
-        role: "admin",
-        status: "active",
-        lastLogin: "2024-03-13 15:45",
-        createdDate: "2024-02-20",
-        permissions: ["task_view", "task_create", "student_view", "student_create"]
+        admin_id: 4,
+        username: "viewer1",
+        password_hash: "$2a$10$N9qo8uLOickgx2ZMRZoMye3Z7Jg.FQ3Jz7Jg.FQ3Jz7Jg.FQ3Jz7J",
+        role: "行政管理员",
+        email: "viewer1@docim.edu.cn",
+        created_at: "2024-03-01 08:45:00",
+        updated_at: "2024-03-12 09:20:00"
     }
-];
-
-// 模拟的活动记录
-const mockActivities = [
-    {
-        id: 1,
-        adminName: "李建国",
-        action: "添加了新的管理员",
-        target: "周涛",
-        ip: "192.168.1.100",
-        time: "2024-03-13 14:30"
-    },
-    {
-        id: 2,
-        adminName: "王明",
-        action: "修改了管理员权限",
-        target: "张伟",
-        ip: "10.0.0.50",
-        time: "2024-03-12 11:20"
-    },
-    {
-        id: 3,
-        adminName: "李建国",
-        action: "停用了管理员账户",
-        target: "赵敏",
-        ip: "192.168.1.100",
-        time: "2024-03-10 09:45"
-    },
-    {
-        id: 4,
-        adminName: "张伟",
-        action: "导出了管理员列表",
-        target: "",
-        ip: "10.0.0.51",
-        time: "2024-03-09 16:15"
-    },
-    {
-        id: 5,
-        adminName: "陈强",
-        action: "登录系统失败",
-        target: "",
-        ip: "192.168.1.101",
-        time: "2024-03-08 08:30"
-    },
-    {
-        id: 6,
-        adminName: "刘芳",
-        action: "查看了权限矩阵",
-        target: "",
-        ip: "10.0.0.52",
-        time: "2024-03-07 14:20"
-    }
-];
-
-// 权限矩阵数据
-const permissionsMatrix = [
-    { module: "任务查看", super: "yes", admin: "yes", task: "yes", viewer: "yes" },
-    { module: "任务创建", super: "yes", admin: "yes", task: "yes", viewer: "no" },
-    { module: "任务编辑", super: "yes", admin: "yes", task: "yes", viewer: "no" },
-    { module: "任务删除", super: "yes", admin: "no", task: "no", viewer: "no" },
-    { module: "学生查看", super: "yes", admin: "yes", task: "no", viewer: "yes" },
-    { module: "学生添加", super: "yes", admin: "yes", task: "no", viewer: "no" },
-    { module: "学生编辑", super: "yes", admin: "yes", task: "no", viewer: "no" },
-    { module: "统计分析", super: "yes", admin: "yes", task: "partial", viewer: "yes" },
-    { module: "系统设置", super: "yes", admin: "no", task: "no", viewer: "no" },
-    { module: "管理员管理", super: "yes", admin: "no", task: "no", viewer: "no" },
-    { module: "通知管理", super: "yes", admin: "yes", task: "no", viewer: "no" },
-    { module: "日志查看", super: "yes", admin: "yes", task: "no", viewer: "no" }
 ];
 
 // 页面状态
 let currentPage = 1;
-const itemsPerPage = 5;
+const itemsPerPage = 10;
 let filteredAdmins = [...mockAdmins];
-let selectedAdmins = new Set();
+let adminToDelete = null;
 
+// DOM加载完成后初始化
 document.addEventListener('DOMContentLoaded', function() {
     console.log('管理员管理页面加载完成');
     
@@ -193,17 +58,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // 加载管理员数据
     loadAdminData();
     
-    // 加载权限矩阵
-    loadPermissionsMatrix();
-    
-    // 加载活动记录
-    loadActivities();
-    
     // 更新通知计数
     updateNotificationCount();
-    
-    // 更新统计信息
-    updateStats();
     
     // 绑定事件
     bindEvents();
@@ -219,7 +75,7 @@ function updateNotificationCount() {
 
 function bindEvents() {
     // 搜索输入防抖
-    const searchInput = document.getElementById('adminSearch');
+    const searchInput = document.getElementById('searchInput');
     let searchTimeout;
     
     if (searchInput) {
@@ -228,6 +84,17 @@ function bindEvents() {
             searchTimeout = setTimeout(filterAdmins, 300);
         });
     }
+    
+    // 点击模态框外部关闭
+    document.addEventListener('click', function(event) {
+        const modals = ['addAdminModal', 'editAdminModal', 'deleteModal'];
+        modals.forEach(modalId => {
+            const modal = document.getElementById(modalId);
+            if (modal && event.target === modal) {
+                closeModal(modalId);
+            }
+        });
+    });
 }
 
 function loadAdminData() {
@@ -238,6 +105,9 @@ function loadAdminData() {
     
     // 更新分页信息
     updatePagination();
+    
+    // 更新总记录数
+    updateTotalCount();
 }
 
 function renderAdminTable() {
@@ -254,7 +124,7 @@ function renderAdminTable() {
     if (pageAdmins.length === 0) {
         const emptyRow = document.createElement('tr');
         emptyRow.innerHTML = `
-            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-secondary);">
                 <i class="fas fa-user-slash" style="font-size: 32px; margin-bottom: 10px; display: block;"></i>
                 没有找到匹配的管理员
             </td>
@@ -265,54 +135,24 @@ function renderAdminTable() {
     
     pageAdmins.forEach(admin => {
         const row = document.createElement('tr');
-        row.dataset.adminId = admin.id;
-        
-        // 获取角色和状态的显示文本和样式类
-        const roleInfo = getRoleInfo(admin.role);
-        const statusInfo = getStatusInfo(admin.status);
         
         row.innerHTML = `
+            <td>${admin.admin_id}</td>
+            <td><strong>${admin.username}</strong></td>
+            <td>${admin.email || '-'}</td>
             <td>
-                <label class="checkbox-cell">
-                    <input type="checkbox" class="admin-checkbox" value="${admin.id}" 
-                           ${selectedAdmins.has(admin.id) ? 'checked' : ''}
-                           onchange="toggleAdminSelection(${admin.id})">
-                    <span class="checkmark"></span>
-                </label>
+                <span class="role-badge ${admin.role === '最高管理员' ? 'super' : 'admin'}">
+                    ${admin.role}
+                </span>
             </td>
-            <td>
-                <div class="admin-info-cell">
-                    <div class="admin-avatar">
-                        ${admin.name.charAt(0)}
-                    </div>
-                    <div class="admin-details">
-                        <h4>${admin.name}</h4>
-                        <p>${admin.email}</p>
-                        <p><i class="fas fa-building"></i> ${admin.department}</p>
-                    </div>
-                </div>
-            </td>
-            <td>
-                <span class="role-badge ${roleInfo.class}">${roleInfo.text}</span>
-            </td>
-            <td>
-                <div>${admin.lastLogin}</div>
-                <div style="font-size: 12px; color: var(--text-light);">
-                    <i class="fas fa-calendar-alt"></i> 创建于 ${admin.createdDate}
-                </div>
-            </td>
-            <td>
-                <span class="status-badge ${statusInfo.class}">${statusInfo.text}</span>
-            </td>
+            <td>${formatDateTime(admin.created_at)}</td>
+            <td>${formatDateTime(admin.updated_at)}</td>
             <td>
                 <div class="table-actions-cell">
-                    <button class="btn-icon" onclick="editAdmin(${admin.id})" title="编辑">
+                    <button class="btn-icon" onclick="editAdmin(${admin.admin_id})" title="编辑管理员">
                         <i class="fas fa-edit"></i>
                     </button>
-                    <button class="btn-icon" onclick="toggleAdminStatus(${admin.id})" title="${admin.status === 'active' ? '停用' : '激活'}">
-                        <i class="fas ${admin.status === 'active' ? 'fa-user-slash' : 'fa-user-check'}"></i>
-                    </button>
-                    <button class="btn-icon" onclick="deleteAdmin(${admin.id})" title="删除">
+                    <button class="btn-icon delete" onclick="deleteAdmin(${admin.admin_id})" title="删除管理员">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
@@ -323,41 +163,31 @@ function renderAdminTable() {
     });
 }
 
-function getRoleInfo(role) {
-    const roles = {
-        'super': { text: '超级管理员', class: 'super' },
-        'admin': { text: '系统管理员', class: 'admin' },
-        'task': { text: '任务管理员', class: 'task' },
-        'viewer': { text: '查看者', class: 'viewer' }
-    };
-    return roles[role] || { text: '未知', class: 'viewer' };
+function formatDateTime(dateTimeStr) {
+    if (!dateTimeStr) return '-';
+    try {
+        const date = new Date(dateTimeStr);
+        return date.toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    } catch (e) {
+        return dateTimeStr;
+    }
 }
 
-function getStatusInfo(status) {
-    const statuses = {
-        'active': { text: '活跃', class: 'active' },
-        'inactive': { text: '未激活', class: 'inactive' },
-        'suspended': { text: '已停用', class: 'suspended' }
-    };
-    return statuses[status] || { text: '未知', class: 'inactive' };
-}
-
-function updateStats() {
-    const totalAdmins = mockAdmins.length;
-    const activeAdmins = mockAdmins.filter(a => a.status === 'active').length;
-    const inactiveAdmins = mockAdmins.filter(a => a.status === 'inactive' || a.status === 'suspended').length;
-    const superAdmins = mockAdmins.filter(a => a.role === 'super').length;
-    
-    document.getElementById('totalAdmins').textContent = totalAdmins;
-    document.getElementById('activeAdmins').textContent = activeAdmins;
-    document.getElementById('inactiveAdmins').textContent = inactiveAdmins;
-    document.getElementById('superAdmins').textContent = superAdmins;
+function updateTotalCount() {
+    const count = filteredAdmins.length;
+    document.getElementById('totalCount').textContent = count;
+    document.getElementById('selectedInfo').textContent = `共 ${count} 条记录`;
 }
 
 function filterAdmins() {
     const roleFilter = document.getElementById('roleFilter').value;
-    const statusFilter = document.getElementById('statusFilter').value;
-    const searchTerm = document.getElementById('adminSearch').value.toLowerCase();
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
     
     filteredAdmins = mockAdmins.filter(admin => {
         // 角色筛选
@@ -365,27 +195,12 @@ function filterAdmins() {
             return false;
         }
         
-        // 状态筛选
-        if (statusFilter !== 'all') {
-            if (statusFilter === 'active' && admin.status !== 'active') {
-                return false;
-            }
-            if (statusFilter === 'inactive' && admin.status !== 'inactive') {
-                return false;
-            }
-            if (statusFilter === 'suspended' && admin.status !== 'suspended') {
-                return false;
-            }
-        }
-        
         // 搜索筛选
         if (searchTerm) {
             const searchFields = [
-                admin.name,
-                admin.email,
-                admin.department,
-                admin.username
-            ];
+                admin.username,
+                admin.email
+            ].filter(field => field);
             
             if (!searchFields.some(field => field.toLowerCase().includes(searchTerm))) {
                 return false;
@@ -401,87 +216,7 @@ function filterAdmins() {
     // 重新渲染表格
     renderAdminTable();
     updatePagination();
-    updateSelectedInfo();
-}
-
-function toggleSelectAll() {
-    const selectAllCheckbox = document.getElementById('selectAll');
-    const adminCheckboxes = document.querySelectorAll('.admin-checkbox');
-    
-    if (selectAllCheckbox.checked) {
-        // 选择当前页所有管理员
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        const endIndex = startIndex + itemsPerPage;
-        const pageAdmins = filteredAdmins.slice(startIndex, endIndex);
-        
-        pageAdmins.forEach(admin => {
-            selectedAdmins.add(admin.id);
-        });
-    } else {
-        // 取消选择所有管理员
-        selectedAdmins.clear();
-    }
-    
-    // 更新复选框状态
-    adminCheckboxes.forEach(checkbox => {
-        checkbox.checked = selectAllCheckbox.checked;
-    });
-    
-    updateSelectedInfo();
-    updateBulkActions();
-}
-
-function toggleAdminSelection(adminId) {
-    if (selectedAdmins.has(adminId)) {
-        selectedAdmins.delete(adminId);
-    } else {
-        selectedAdmins.add(adminId);
-    }
-    
-    updateSelectedInfo();
-    updateBulkActions();
-    updateSelectAllCheckbox();
-}
-
-function updateSelectAllCheckbox() {
-    const selectAllCheckbox = document.getElementById('selectAll');
-    const adminCheckboxes = document.querySelectorAll('.admin-checkbox');
-    
-    if (adminCheckboxes.length === 0) {
-        selectAllCheckbox.checked = false;
-        selectAllCheckbox.indeterminate = false;
-        return;
-    }
-    
-    const checkedCount = Array.from(adminCheckboxes).filter(cb => cb.checked).length;
-    
-    if (checkedCount === 0) {
-        selectAllCheckbox.checked = false;
-        selectAllCheckbox.indeterminate = false;
-    } else if (checkedCount === adminCheckboxes.length) {
-        selectAllCheckbox.checked = true;
-        selectAllCheckbox.indeterminate = false;
-    } else {
-        selectAllCheckbox.checked = false;
-        selectAllCheckbox.indeterminate = true;
-    }
-}
-
-function updateSelectedInfo() {
-    const selectedCount = selectedAdmins.size;
-    document.getElementById('selectedCount').textContent = selectedCount;
-}
-
-function updateBulkActions() {
-    const hasSelection = selectedAdmins.size > 0;
-    
-    const bulkActivateBtn = document.getElementById('bulkActivateBtn');
-    const bulkDeactivateBtn = document.getElementById('bulkDeactivateBtn');
-    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
-    
-    if (bulkActivateBtn) bulkActivateBtn.disabled = !hasSelection;
-    if (bulkDeactivateBtn) bulkDeactivateBtn.disabled = !hasSelection;
-    if (bulkDeleteBtn) bulkDeleteBtn.disabled = !hasSelection;
+    updateTotalCount();
 }
 
 function updatePagination() {
@@ -491,11 +226,14 @@ function updatePagination() {
     document.getElementById('totalPages').textContent = totalPages;
     
     // 更新分页按钮状态
-    const prevBtn = document.querySelector('.pagination-btn:first-child');
-    const nextBtn = document.querySelector('.pagination-btn:last-child');
-    
-    if (prevBtn) prevBtn.disabled = currentPage === 1;
-    if (nextBtn) nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+    const paginationDiv = document.querySelector('.pagination');
+    if (paginationDiv) {
+        const buttons = paginationDiv.querySelectorAll('.pagination-btn');
+        if (buttons.length >= 2) {
+            buttons[0].disabled = currentPage === 1;
+            buttons[1].disabled = currentPage === totalPages || totalPages === 0;
+        }
+    }
 }
 
 function prevPage() {
@@ -503,7 +241,6 @@ function prevPage() {
         currentPage--;
         renderAdminTable();
         updatePagination();
-        updateSelectAllCheckbox();
     }
 }
 
@@ -514,139 +251,278 @@ function nextPage() {
         currentPage++;
         renderAdminTable();
         updatePagination();
-        updateSelectAllCheckbox();
     }
 }
 
-function loadPermissionsMatrix() {
-    const matrixBody = document.getElementById('permissionsMatrix');
-    if (!matrixBody) return;
-    
-    matrixBody.innerHTML = '';
-    
-    permissionsMatrix.forEach(item => {
-        const row = document.createElement('tr');
-        
-        row.innerHTML = `
-            <td>${item.module}</td>
-            <td>
-                <div class="permission-indicator ${getPermissionClass(item.super)}">
-                    ${getPermissionIcon(item.super)}
-                </div>
-            </td>
-            <td>
-                <div class="permission-indicator ${getPermissionClass(item.admin)}">
-                    ${getPermissionIcon(item.admin)}
-                </div>
-            </td>
-            <td>
-                <div class="permission-indicator ${getPermissionClass(item.task)}">
-                    ${getPermissionIcon(item.task)}
-                </div>
-            </td>
-            <td>
-                <div class="permission-indicator ${getPermissionClass(item.viewer)}">
-                    ${getPermissionIcon(item.viewer)}
-                </div>
-            </td>
-        `;
-        
-        matrixBody.appendChild(row);
-    });
-}
-
-function getPermissionClass(permission) {
-    switch (permission) {
-        case 'yes': return 'permission-yes';
-        case 'no': return 'permission-no';
-        case 'partial': return 'permission-partial';
-        default: return 'permission-no';
-    }
-}
-
-function getPermissionIcon(permission) {
-    switch (permission) {
-        case 'yes': return '<i class="fas fa-check"></i>';
-        case 'no': return '<i class="fas fa-times"></i>';
-        case 'partial': return '<i class="fas fa-minus"></i>';
-        default: return '<i class="fas fa-times"></i>';
-    }
-}
-
-function loadActivities() {
-    const activitiesList = document.getElementById('activitiesList');
-    if (!activitiesList) return;
-    
-    activitiesList.innerHTML = '';
-    
-    mockActivities.forEach(activity => {
-        const activityItem = document.createElement('div');
-        activityItem.className = 'activity-item';
-        
-        const actionIcon = getActionIcon(activity.action);
-        
-        activityItem.innerHTML = `
-            <div class="activity-icon">
-                ${actionIcon}
-            </div>
-            <div class="activity-content">
-                <div class="activity-title">${activity.adminName} ${activity.action}</div>
-                <div class="activity-details">
-                    ${activity.target ? `<span><i class="fas fa-user"></i> ${activity.target}</span>` : ''}
-                    <span><i class="fas fa-globe"></i> ${activity.ip}</span>
-                </div>
-                <div class="activity-time">
-                    <i class="far fa-clock"></i> ${activity.time}
-                </div>
-            </div>
-        `;
-        
-        activitiesList.appendChild(activityItem);
-    });
-}
-
-function getActionIcon(action) {
-    if (action.includes('添加')) return '<i class="fas fa-user-plus"></i>';
-    if (action.includes('修改')) return '<i class="fas fa-edit"></i>';
-    if (action.includes('停用')) return '<i class="fas fa-user-slash"></i>';
-    if (action.includes('导出')) return '<i class="fas fa-file-export"></i>';
-    if (action.includes('登录')) return '<i class="fas fa-sign-in-alt"></i>';
-    if (action.includes('查看')) return '<i class="fas fa-eye"></i>';
-    return '<i class="fas fa-cog"></i>';
-}
-
-function openAddAdminModal() {
-    console.log('打开添加管理员弹窗');
-    
-    // 重置表单
-    const form = document.getElementById('addAdminForm');
-    if (form) {
-        form.reset();
-        form.classList.remove('was-validated');
-    }
-    
-    // 显示模态框
-    const modal = document.getElementById('addAdminModal');
+// ============ 模态框相关函数 ============
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
     if (modal) {
         modal.style.display = 'flex';
-        
-        // 禁用背景滚动
         document.body.style.overflow = 'hidden';
     }
 }
 
-function closeAddAdminModal() {
-    console.log('关闭添加管理员弹窗');
-    
-    const modal = document.getElementById('addAdminModal');
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
     if (modal) {
         modal.style.display = 'none';
-        
-        // 恢复背景滚动
         document.body.style.overflow = '';
+    }
+    
+    // 重置表单错误信息
+    const form = document.querySelector(`#${modalId} form`);
+    if (form) {
+        form.reset();
+        clearFormErrors(form);
     }
 }
 
+function clearFormErrors(form) {
+    const errorElements = form.querySelectorAll('.form-error');
+    errorElements.forEach(el => el.textContent = '');
+}
+
+// ============ 添加管理员功能 ============
+function openAddAdminModal() {
+    openModal('addAdminModal');
+}
+
+function validateAddAdminForm() {
+    let isValid = true;
+    clearFormErrors(document.getElementById('addAdminForm'));
+    
+    const username = document.getElementById('adminUsername').value.trim();
+    const password = document.getElementById('adminPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const email = document.getElementById('adminEmail').value.trim();
+    const role = document.getElementById('adminRole').value;
+    
+    // 验证用户名
+    if (!username) {
+        document.getElementById('usernameError').textContent = '用户名不能为空';
+        isValid = false;
+    } else if (username.length < 3) {
+        document.getElementById('usernameError').textContent = '用户名至少3个字符';
+        isValid = false;
+    } else if (mockAdmins.some(admin => admin.username === username)) {
+        document.getElementById('usernameError').textContent = '用户名已存在';
+        isValid = false;
+    }
+    
+    // 验证密码
+    if (!password) {
+        document.getElementById('passwordError').textContent = '密码不能为空';
+        isValid = false;
+    } else if (password.length < 6) {
+        document.getElementById('passwordError').textContent = '密码至少6个字符';
+        isValid = false;
+    }
+    
+    // 验证确认密码
+    if (!confirmPassword) {
+        document.getElementById('confirmPasswordError').textContent = '请确认密码';
+        isValid = false;
+    } else if (password !== confirmPassword) {
+        document.getElementById('confirmPasswordError').textContent = '两次输入的密码不一致';
+        isValid = false;
+    }
+    
+    // 验证邮箱
+    if (email && !validateEmail(email)) {
+        document.getElementById('emailError').textContent = '邮箱格式不正确';
+        isValid = false;
+    }
+    
+    // 验证角色
+    if (!role) {
+        document.getElementById('roleError').textContent = '请选择角色';
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function validateEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+function handleAddAdmin() {
+    if (!validateAddAdminForm()) {
+        return;
+    }
+    
+    const username = document.getElementById('adminUsername').value.trim();
+    const password = document.getElementById('adminPassword').value;
+    const email = document.getElementById('adminEmail').value.trim();
+    const role = document.getElementById('adminRole').value;
+    
+    // 创建新管理员
+    const newAdmin = {
+        admin_id: mockAdmins.length > 0 ? Math.max(...mockAdmins.map(a => a.admin_id)) + 1 : 1,
+        username: username,
+        password_hash: hashPassword(password),
+        role: role,
+        email: email || null,
+        created_at: getCurrentDateTime(),
+        updated_at: getCurrentDateTime()
+    };
+    
+    mockAdmins.push(newAdmin);
+    
+    // 关闭模态框
+    closeModal('addAdminModal');
+    
+    // 重新加载数据
+    filterAdmins();
+    
+    // 显示成功消息
+    showToast(`管理员 ${username} 已成功添加`, 'success');
+}
+
+// ============ 编辑管理员功能 ============
+function editAdmin(adminId) {
+    const admin = mockAdmins.find(a => a.admin_id === adminId);
+    if (!admin) {
+        showToast('未找到管理员', 'error');
+        return;
+    }
+    
+    // 填充表单
+    document.getElementById('editAdminId').value = admin.admin_id;
+    document.getElementById('editAdminUsername').value = admin.username;
+    document.getElementById('editAdminEmail').value = admin.email || '';
+    document.getElementById('editAdminRole').value = admin.role;
+    
+    // 显示模态框
+    openModal('editAdminModal');
+}
+
+function validateEditAdminForm() {
+    let isValid = true;
+    clearFormErrors(document.getElementById('editAdminForm'));
+    
+    const email = document.getElementById('editAdminEmail').value.trim();
+    const password = document.getElementById('editAdminPassword').value;
+    const confirmPassword = document.getElementById('editConfirmPassword').value;
+    const role = document.getElementById('editAdminRole').value;
+    
+    // 验证邮箱
+    if (email && !validateEmail(email)) {
+        document.getElementById('editEmailError').textContent = '邮箱格式不正确';
+        isValid = false;
+    }
+    
+    // 验证密码（如果输入了）
+    if (password && password.length < 6) {
+        document.getElementById('editPasswordError').textContent = '密码至少6个字符';
+        isValid = false;
+    }
+    
+    // 验证确认密码
+    if (password && !confirmPassword) {
+        document.getElementById('editConfirmPasswordError').textContent = '请确认新密码';
+        isValid = false;
+    } else if (password && password !== confirmPassword) {
+        document.getElementById('editConfirmPasswordError').textContent = '两次输入的密码不一致';
+        isValid = false;
+    }
+    
+    // 验证角色
+    if (!role) {
+        document.getElementById('editRoleError').textContent = '请选择角色';
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function handleEditAdmin() {
+    if (!validateEditAdminForm()) {
+        return;
+    }
+    
+    const adminId = parseInt(document.getElementById('editAdminId').value);
+    const admin = mockAdmins.find(a => a.admin_id === adminId);
+    
+    if (!admin) {
+        showToast('未找到管理员', 'error');
+        return;
+    }
+    
+    const email = document.getElementById('editAdminEmail').value.trim();
+    const password = document.getElementById('editAdminPassword').value;
+    const role = document.getElementById('editAdminRole').value;
+    
+    // 更新管理员信息
+    admin.email = email || null;
+    admin.role = role;
+    
+    // 如果输入了新密码，则更新密码
+    if (password) {
+        admin.password_hash = hashPassword(password);
+    }
+    
+    // 更新更新时间
+    admin.updated_at = getCurrentDateTime();
+    
+    // 关闭模态框
+    closeModal('editAdminModal');
+    
+    // 重新加载数据
+    renderAdminTable();
+    
+    // 显示成功消息
+    showToast(`管理员 ${admin.username} 的信息已更新`, 'success');
+}
+
+// ============ 删除管理员功能 ============
+function deleteAdmin(adminId) {
+    const admin = mockAdmins.find(a => a.admin_id === adminId);
+    if (!admin) {
+        showToast('未找到管理员', 'error');
+        return;
+    }
+    
+    // 不能删除最后一个最高管理员
+    if (admin.role === '最高管理员') {
+        const superAdmins = mockAdmins.filter(a => a.role === '最高管理员');
+        if (superAdmins.length <= 1) {
+            showToast('不能删除最后一个最高管理员', 'error');
+            return;
+        }
+    }
+    
+    adminToDelete = adminId;
+    document.getElementById('deleteMessage').textContent = 
+        `确定要删除管理员 "${admin.username}" 吗？此操作不可撤销。`;
+    
+    openModal('deleteModal');
+}
+
+function confirmDelete() {
+    if (!adminToDelete) return;
+    
+    const index = mockAdmins.findIndex(a => a.admin_id === adminToDelete);
+    if (index !== -1) {
+        const deletedAdmin = mockAdmins[index];
+        mockAdmins.splice(index, 1);
+        
+        // 关闭模态框
+        closeModal('deleteModal');
+        
+        // 重新加载数据
+        filterAdmins();
+        
+        // 显示成功消息
+        showToast(`管理员 ${deletedAdmin.username} 已删除`, 'success');
+    }
+    
+    adminToDelete = null;
+}
+
+// ============ 工具函数 ============
 function togglePassword(inputId) {
     const input = document.getElementById(inputId);
     const toggleBtn = input.nextElementSibling;
@@ -660,323 +536,25 @@ function togglePassword(inputId) {
     }
 }
 
-function addAdmin() {
-    console.log('添加新管理员');
-    
-    const form = document.getElementById('addAdminForm');
-    if (!form.checkValidity()) {
-        form.classList.add('was-validated');
-        showToast('请填写所有必填字段', 'error');
-        return;
-    }
-    
-    // 获取表单数据
-    const name = document.getElementById('adminName').value;
-    const email = document.getElementById('adminEmail').value;
-    const phone = document.getElementById('adminPhone').value;
-    const department = document.getElementById('adminDepartment').value;
-    const username = document.getElementById('adminUsername').value;
-    const password = document.getElementById('adminPassword').value;
-    const role = document.getElementById('adminRole').value;
-    const status = document.getElementById('adminStatus').value;
-    
-    // 获取权限
-    const permissionCheckboxes = document.querySelectorAll('input[name="permissions"]:checked');
-    const permissions = Array.from(permissionCheckboxes).map(cb => cb.value);
-    
-    // 创建新管理员对象
-    const newAdmin = {
-        id: Date.now(), // 使用时间戳作为ID
-        name: name,
-        email: email,
-        phone: phone,
-        department: department,
-        username: username,
-        role: role,
-        status: status,
-        lastLogin: '从未登录',
-        createdDate: new Date().toISOString().split('T')[0],
-        permissions: permissions
-    };
-    
-    // 添加到数据数组
-    mockAdmins.push(newAdmin);
-    
-    // 更新显示
-    filterAdmins();
-    updateStats();
-    
-    // 关闭模态框
-    closeAddAdminModal();
-    
-    // 显示成功消息
-    showToast(`管理员 ${name} 已成功添加`, 'success');
-    
-    // 添加活动记录
-    const currentUser = '李建国'; // 这里应该从登录状态获取当前用户
-    mockActivities.unshift({
-        id: Date.now(),
-        adminName: currentUser,
-        action: '添加了新的管理员',
-        target: name,
-        ip: '192.168.1.100',
-        time: new Date().toLocaleString('zh-CN')
-    });
-    
-    // 如果当前在活动记录选项卡，则更新显示
-    loadActivities();
+function hashPassword(password) {
+    // 在实际应用中，这里应该使用安全的哈希算法
+    return 'hashed_' + password;
 }
 
-function editAdmin(adminId) {
-    console.log('编辑管理员:', adminId);
-    
-    const admin = mockAdmins.find(a => a.id === adminId);
-    if (!admin) {
-        showToast('未找到管理员', 'error');
-        return;
-    }
-    
-    // 填充表单
-    document.getElementById('editAdminId').value = admin.id;
-    document.getElementById('editAdminName').value = admin.name;
-    document.getElementById('editAdminEmail').value = admin.email;
-    document.getElementById('editAdminPhone').value = admin.phone;
-    document.getElementById('editAdminDepartment').value = admin.department;
-    document.getElementById('editAdminUsername').value = admin.username;
-    document.getElementById('editAdminRole').value = admin.role;
-    document.getElementById('editAdminStatus').value = admin.status;
-    document.getElementById('editAdminPassword').value = '';
-    
-    // 显示模态框
-    const modal = document.getElementById('editAdminModal');
-    if (modal) {
-        modal.style.display = 'flex';
-        document.body.style.overflow = 'hidden';
-    }
+function getCurrentDateTime() {
+    return new Date().toISOString().slice(0, 19).replace('T', ' ');
 }
 
-function closeEditAdminModal() {
-    console.log('关闭编辑管理员弹窗');
-    
-    const modal = document.getElementById('editAdminModal');
-    if (modal) {
-        modal.style.display = 'none';
-        document.body.style.overflow = '';
-    }
-}
-
-function saveAdminChanges() {
-    console.log('保存管理员更改');
-    
-    const form = document.getElementById('editAdminForm');
-    if (!form.checkValidity()) {
-        form.classList.add('was-validated');
-        showToast('请填写所有必填字段', 'error');
-        return;
-    }
-    
-    const adminId = parseInt(document.getElementById('editAdminId').value);
-    const admin = mockAdmins.find(a => a.id === adminId);
-    
-    if (!admin) {
-        showToast('未找到管理员', 'error');
-        return;
-    }
-    
-    // 更新管理员信息
-    admin.name = document.getElementById('editAdminName').value;
-    admin.email = document.getElementById('editAdminEmail').value;
-    admin.phone = document.getElementById('editAdminPhone').value;
-    admin.department = document.getElementById('editAdminDepartment').value;
-    admin.role = document.getElementById('editAdminRole').value;
-    admin.status = document.getElementById('editAdminStatus').value;
-    
-    const newPassword = document.getElementById('editAdminPassword').value;
-    if (newPassword) {
-        // 在实际应用中，这里应该加密密码
-        console.log('密码已更新');
-    }
-    
-    // 更新显示
-    renderAdminTable();
-    updateStats();
-    
-    // 关闭模态框
-    closeEditAdminModal();
-    
-    // 显示成功消息
-    showToast(`管理员 ${admin.name} 的信息已更新`, 'success');
-    
-    // 添加活动记录
-    const currentUser = '李建国';
-    mockActivities.unshift({
-        id: Date.now(),
-        adminName: currentUser,
-        action: '修改了管理员信息',
-        target: admin.name,
-        ip: '192.168.1.100',
-        time: new Date().toLocaleString('zh-CN')
-    });
-    
-    loadActivities();
-}
-
-function toggleAdminStatus(adminId) {
-    const admin = mockAdmins.find(a => a.id === adminId);
-    if (!admin) return;
-    
-    const currentUser = '李建国';
-    let newStatus, action, message;
-    
-    if (admin.status === 'active') {
-        newStatus = 'suspended';
-        action = '停用了管理员账户';
-        message = `管理员 ${admin.name} 已停用`;
+function showToast(message, type = 'success') {
+    if (window.notificationSystem) {
+        window.notificationSystem.showToast(message, type);
     } else {
-        newStatus = 'active';
-        action = '激活了管理员账户';
-        message = `管理员 ${admin.name} 已激活`;
+        // 简单的后备通知
+        alert(message);
     }
-    
-    admin.status = newStatus;
-    
-    // 更新显示
-    renderAdminTable();
-    updateStats();
-    
-    // 显示消息
-    showToast(message, 'success');
-    
-    // 添加活动记录
-    mockActivities.unshift({
-        id: Date.now(),
-        adminName: currentUser,
-        action: action,
-        target: admin.name,
-        ip: '192.168.1.100',
-        time: new Date().toLocaleString('zh-CN')
-    });
-    
-    loadActivities();
 }
 
-function deleteAdmin(adminId) {
-    const admin = mockAdmins.find(a => a.id === adminId);
-    if (!admin) return;
-    
-    if (!confirm(`确定要删除管理员 ${admin.name} 吗？此操作不可撤销。`)) {
-        return;
-    }
-    
-    // 从数组中删除
-    const index = mockAdmins.findIndex(a => a.id === adminId);
-    if (index !== -1) {
-        mockAdmins.splice(index, 1);
-    }
-    
-    // 从选中集合中删除
-    selectedAdmins.delete(adminId);
-    
-    // 更新显示
-    filterAdmins();
-    updateStats();
-    updateSelectedInfo();
-    
-    // 显示消息
-    showToast(`管理员 ${admin.name} 已删除`, 'success');
-    
-    // 添加活动记录
-    const currentUser = '李建国';
-    mockActivities.unshift({
-        id: Date.now(),
-        adminName: currentUser,
-        action: '删除了管理员',
-        target: admin.name,
-        ip: '192.168.1.100',
-        time: new Date().toLocaleString('zh-CN')
-    });
-    
-    loadActivities();
-}
-
-function bulkActivate() {
-    if (selectedAdmins.size === 0) return;
-    
-    if (!confirm(`确定要激活选中的 ${selectedAdmins.size} 个管理员吗？`)) {
-        return;
-    }
-    
-    let count = 0;
-    selectedAdmins.forEach(adminId => {
-        const admin = mockAdmins.find(a => a.id === adminId);
-        if (admin && admin.status !== 'active') {
-            admin.status = 'active';
-            count++;
-        }
-    });
-    
-    // 更新显示
-    renderAdminTable();
-    updateStats();
-    selectedAdmins.clear();
-    updateSelectedInfo();
-    updateSelectAllCheckbox();
-    
-    showToast(`已激活 ${count} 个管理员`, 'success');
-}
-
-function bulkDeactivate() {
-    if (selectedAdmins.size === 0) return;
-    
-    if (!confirm(`确定要停用选中的 ${selectedAdmins.size} 个管理员吗？`)) {
-        return;
-    }
-    
-    let count = 0;
-    selectedAdmins.forEach(adminId => {
-        const admin = mockAdmins.find(a => a.id === adminId);
-        if (admin && admin.status === 'active') {
-            admin.status = 'suspended';
-            count++;
-        }
-    });
-    
-    // 更新显示
-    renderAdminTable();
-    updateStats();
-    selectedAdmins.clear();
-    updateSelectedInfo();
-    updateSelectAllCheckbox();
-    
-    showToast(`已停用 ${count} 个管理员`, 'success');
-}
-
-function bulkDelete() {
-    if (selectedAdmins.size === 0) return;
-    
-    if (!confirm(`确定要删除选中的 ${selectedAdmins.size} 个管理员吗？此操作不可撤销。`)) {
-        return;
-    }
-    
-    let count = 0;
-    selectedAdmins.forEach(adminId => {
-        const index = mockAdmins.findIndex(a => a.id === adminId);
-        if (index !== -1) {
-            mockAdmins.splice(index, 1);
-            count++;
-        }
-    });
-    
-    // 更新显示
-    selectedAdmins.clear();
-    filterAdmins();
-    updateStats();
-    updateSelectedInfo();
-    updateSelectAllCheckbox();
-    
-    showToast(`已删除 ${count} 个管理员`, 'success');
-}
-
+// ============ 导出功能 ============
 function exportAdminData() {
     showToast('正在导出管理员数据...', 'info');
     
@@ -986,13 +564,12 @@ function exportAdminData() {
             exportTime: new Date().toISOString(),
             totalCount: mockAdmins.length,
             admins: mockAdmins.map(admin => ({
-                name: admin.name,
-                email: admin.email,
-                department: admin.department,
-                role: getRoleInfo(admin.role).text,
-                status: getStatusInfo(admin.status).text,
-                lastLogin: admin.lastLogin,
-                createdDate: admin.createdDate
+                admin_id: admin.admin_id,
+                username: admin.username,
+                email: admin.email || '',
+                role: admin.role,
+                created_at: admin.created_at,
+                updated_at: admin.updated_at
             }))
         };
         
@@ -1010,54 +587,23 @@ function exportAdminData() {
     }, 1500);
 }
 
-function exportPermissions() {
-    showToast('正在导出权限矩阵...', 'info');
-    
-    // 模拟导出过程
-    setTimeout(() => {
-        // 创建CSV内容
-        let csvContent = "功能模块,超级管理员,系统管理员,任务管理员,查看者\n";
-        
-        permissionsMatrix.forEach(item => {
-            csvContent += `${item.module},${item.super},${item.admin},${item.task},${item.viewer}\n`;
-        });
-        
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        
-        const exportFileDefaultName = `permissions-matrix-${new Date().toISOString().split('T')[0]}.csv`;
-        
-        const linkElement = document.createElement('a');
-        linkElement.setAttribute('href', url);
-        linkElement.setAttribute('download', exportFileDefaultName);
-        linkElement.click();
-        
-        showToast('权限矩阵已导出', 'success');
-    }, 1000);
-}
-
-function refreshActivities() {
-    console.log('刷新活动记录');
-    
-    // 在实际应用中，这里会从服务器获取最新数据
-    // 这里我们只是重新加载现有数据
-    loadActivities();
-    
-    showToast('活动记录已刷新', 'success');
-}
-
-function showToast(message, type = 'info') {
-    if (window.notificationSystem) {
-        window.notificationSystem.showToast(message, type);
-    } else {
-        // 简单的后备通知
-        alert(message);
-    }
-}
-
 function logout() {
     if (confirm('确定要退出登录吗？')) {
         localStorage.removeItem('docim_user');
         window.location.href = 'index.html';
     }
 }
+
+// 全局导出函数
+window.openAddAdminModal = openAddAdminModal;
+window.editAdmin = editAdmin;
+window.deleteAdmin = deleteAdmin;
+window.prevPage = prevPage;
+window.nextPage = nextPage;
+window.closeModal = closeModal;
+window.togglePassword = togglePassword;
+window.handleAddAdmin = handleAddAdmin;
+window.handleEditAdmin = handleEditAdmin;
+window.confirmDelete = confirmDelete;
+window.exportAdminData = exportAdminData;
+window.logout = logout;

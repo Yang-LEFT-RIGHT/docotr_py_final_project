@@ -27,16 +27,16 @@
         
         <div class="top-tools">
             <div class="user-info">
-                <span class="role-badge">超级管理员</span>
+                <span class="role-badge">最高管理员</span>
                 <span id="username">李老师</span>
             </div>
             
-            <button class="notification-btn" id="notificationBtn">
+            <button class="notification-btn" id="notificationBtn" title="通知中心">
                 <i class="fas fa-bell"></i>
-                <span class="notification-badge" id="notificationCount">5</span>
+                <span class="notification-badge" id="notificationCount">0</span>
             </button>
             
-            <button class="logout-btn" onclick="logout()">
+            <button class="logout-btn" onclick="logout()" title="退出登录">
                 <i class="fas fa-sign-out-alt"></i>
                 退出
             </button>
@@ -48,10 +48,10 @@
         <div class="notification-header">
             <h3><i class="fas fa-bell"></i> 通知中心</h3>
             <div class="notification-actions">
-                <button class="btn-mark-all-read" id="markAllReadBtn">
+                <button class="btn-mark-all-read" id="markAllReadBtn" title="标记所有为已读">
                     <i class="fas fa-check-double"></i> 全部已读
                 </button>
-                <button class="btn-clear-all" id="clearAllBtn">
+                <button class="btn-clear-all" id="clearAllBtn" title="清空所有通知">
                     <i class="fas fa-trash-alt"></i> 清空
                 </button>
             </div>
@@ -97,7 +97,7 @@
                 <a href="notification-center.html" class="sidebar-item">
                     <i class="fas fa-bell"></i>
                     <span>通知中心</span>
-                    <span class="sidebar-badge" id="sidebarNotificationCount">5</span>
+                    <span class="sidebar-badge" id="sidebarNotificationCount">0</span>
                 </a>
             </nav>
         </div>
@@ -111,57 +111,14 @@
                 </div>
                 
                 <div class="header-actions">
-                    <button class="btn-secondary" onclick="exportAdminData()">
+                    <button class="btn-secondary export-btn" onclick="exportAdminData()" title="导出管理员数据">
                         <i class="fas fa-file-export"></i>
                         导出数据
                     </button>
-                    <button class="btn-primary" onclick="openAddAdminModal()">
+                    <button class="btn-primary add-admin-btn" onclick="openAddAdminModal()" title="添加新管理员">
                         <i class="fas fa-user-plus"></i>
                         添加管理员
                     </button>
-                </div>
-            </div>
-            
-            <!-- 统计卡片 -->
-            <div class="stats-cards">
-                <div class="stat-card">
-                    <div class="stat-icon primary">
-                        <i class="fas fa-user-shield"></i>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="totalAdmins">8</div>
-                        <div class="stat-label">总管理员数</div>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon success">
-                        <i class="fas fa-user-check"></i>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="activeAdmins">6</div>
-                        <div class="stat-label">活跃管理员</div>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon warning">
-                        <i class="fas fa-user-clock"></i>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="inactiveAdmins">2</div>
-                        <div class="stat-label">未激活</div>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon accent">
-                        <i class="fas fa-user-lock"></i>
-                    </div>
-                    <div class="stat-content">
-                        <div class="stat-value" id="superAdmins">2</div>
-                        <div class="stat-label">超级管理员</div>
-                    </div>
                 </div>
             </div>
             
@@ -175,26 +132,17 @@
                             <label for="roleFilter">角色筛选:</label>
                             <select id="roleFilter" class="filter-select" onchange="filterAdmins()">
                                 <option value="all">全部角色</option>
-                                <option value="super">超级管理员</option>
-                                <option value="admin">系统管理员</option>
-                                <option value="task">任务管理员</option>
-                                <option value="viewer">查看者</option>
+                                <option value="最高管理员">最高管理员</option>
+                                <option value="行政管理员">行政管理员</option>
                             </select>
                         </div>
                         
                         <div class="filter-group">
-                            <label for="statusFilter">状态筛选:</label>
-                            <select id="statusFilter" class="filter-select" onchange="filterAdmins()">
-                                <option value="all">全部状态</option>
-                                <option value="active">活跃</option>
-                                <option value="inactive">未激活</option>
-                                <option value="suspended">已停用</option>
-                            </select>
-                        </div>
-                        
-                        <div class="search-box">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="adminSearch" placeholder="搜索管理员..." oninput="filterAdmins()">
+                            <label for="searchInput">搜索:</label>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" placeholder="搜索用户名或邮箱..." oninput="filterAdmins()">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -203,16 +151,12 @@
                     <table class="admin-table">
                         <thead>
                             <tr>
-                                <th>
-                                    <label class="checkbox-cell">
-                                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
-                                        <span class="checkmark"></span>
-                                    </label>
-                                </th>
-                                <th>管理员信息</th>
-                                <th>角色权限</th>
-                                <th>最后登录</th>
-                                <th>状态</th>
+                                <th>管理员ID</th>
+                                <th>用户名</th>
+                                <th>邮箱</th>
+                                <th>角色</th>
+                                <th>创建时间</th>
+                                <th>更新时间</th>
                                 <th>操作</th>
                             </tr>
                         </thead>
@@ -224,75 +168,20 @@
                 
                 <div class="table-footer">
                     <div class="selected-info" id="selectedInfo">
-                        已选择 <span id="selectedCount">0</span> 个管理员
-                    </div>
-                    
-                    <div class="table-actions">
-                        <button class="btn-secondary btn-sm" onclick="bulkActivate()" id="bulkActivateBtn">
-                            <i class="fas fa-user-check"></i> 批量激活
-                        </button>
-                        <button class="btn-secondary btn-sm" onclick="bulkDeactivate()" id="bulkDeactivateBtn">
-                            <i class="fas fa-user-slash"></i> 批量停用
-                        </button>
-                        <button class="btn-danger btn-sm" onclick="bulkDelete()" id="bulkDeleteBtn">
-                            <i class="fas fa-trash"></i> 批量删除
-                        </button>
+                        共 <span id="totalCount">0</span> 条记录
                     </div>
                     
                     <div class="pagination">
-                        <button class="pagination-btn" onclick="prevPage()">
+                        <button class="pagination-btn" onclick="prevPage()" title="上一页">
                             <i class="fas fa-chevron-left"></i>
                         </button>
                         <span class="page-info">
                             第 <span id="currentPage">1</span> 页 / 共 <span id="totalPages">1</span> 页
                         </span>
-                        <button class="pagination-btn" onclick="nextPage()">
+                        <button class="pagination-btn" onclick="nextPage()" title="下一页">
                             <i class="fas fa-chevron-right"></i>
                         </button>
                     </div>
-                </div>
-            </div>
-            
-            <!-- 权限矩阵 -->
-            <div class="section">
-                <div class="section-header">
-                    <h3 class="section-title">权限矩阵</h3>
-                    <button class="btn-secondary btn-sm" onclick="exportPermissions()">
-                        <i class="fas fa-download"></i> 导出权限表
-                    </button>
-                </div>
-                
-                <div class="permissions-matrix">
-                    <div class="matrix-container">
-                        <table class="permissions-table">
-                            <thead>
-                                <tr>
-                                    <th>功能模块</th>
-                                    <th>超级管理员</th>
-                                    <th>系统管理员</th>
-                                    <th>任务管理员</th>
-                                    <th>查看者</th>
-                                </tr>
-                            </thead>
-                            <tbody id="permissionsMatrix">
-                                <!-- 权限矩阵将通过JavaScript动态生成 -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- 最近活动 -->
-            <div class="section">
-                <div class="section-header">
-                    <h3 class="section-title">管理员活动记录</h3>
-                    <button class="btn-secondary btn-sm" onclick="refreshActivities()">
-                        <i class="fas fa-sync-alt"></i> 刷新
-                    </button>
-                </div>
-                
-                <div class="activities-list" id="activitiesList">
-                    <!-- 活动记录将通过JavaScript动态生成 -->
                 </div>
             </div>
         </div>
@@ -330,11 +219,13 @@
     </div>
     
     <!-- 添加管理员弹窗 -->
-    <div class="modal-overlay" id="addAdminModal" style="display: none;">
+    <div class="modal-overlay" id="addAdminModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title">添加管理员</h3>
-                <button class="modal-close" onclick="closeAddAdminModal()">
+                <h3 class="modal-title">
+                    <i class="fas fa-user-plus"></i> 添加管理员
+                </h3>
+                <button class="modal-close" onclick="closeModal('addAdminModal')" title="关闭弹窗">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -342,140 +233,64 @@
             <div class="modal-body">
                 <form id="addAdminForm">
                     <div class="form-section">
-                        <h4 class="form-section-title">基本信息</h4>
+                        <h4 class="form-section-title">账户信息</h4>
                         <div class="form-grid">
-                            <div class="form-group">
-                                <label for="adminName">姓名 *</label>
-                                <input type="text" id="adminName" class="form-input" required>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="adminEmail">邮箱 *</label>
-                                <input type="email" id="adminEmail" class="form-input" required>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="adminPhone">手机号码 *</label>
-                                <input type="tel" id="adminPhone" class="form-input" required>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="adminDepartment">部门</label>
-                                <input type="text" id="adminDepartment" class="form-input">
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-section">
-                        <h4 class="form-section-title">账户设置</h4>
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="adminUsername">用户名 *</label>
+                            <div class="form-group full-width">
+                                <label for="adminUsername">
+                                    <span class="required">*</span> 用户名
+                                </label>
                                 <input type="text" id="adminUsername" class="form-input" required>
                                 <div class="form-hint">用于登录系统的用户名</div>
+                                <div class="form-error" id="usernameError"></div>
                             </div>
                             
                             <div class="form-group">
-                                <label for="adminPassword">初始密码 *</label>
+                                <label for="adminPassword">
+                                    <span class="required">*</span> 密码
+                                </label>
                                 <div class="password-input">
-                                    <input type="password" id="adminPassword" class="form-input" required>
-                                    <button type="button" class="password-toggle" onclick="togglePassword('adminPassword')">
+                                    <input type="password" id="adminPassword" class="form-input" required minlength="6">
+                                    <button type="button" class="password-toggle" onclick="togglePassword('adminPassword')" title="显示/隐藏密码">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
-                                <div class="form-hint">建议使用强密码，至少8位包含大小写字母和数字</div>
+                                <div class="form-error" id="passwordError"></div>
                             </div>
                             
                             <div class="form-group">
-                                <label for="adminRole">角色 *</label>
-                                <select id="adminRole" class="form-select" required>
-                                    <option value="">选择角色</option>
-                                    <option value="super">超级管理员</option>
-                                    <option value="admin">系统管理员</option>
-                                    <option value="task">任务管理员</option>
-                                    <option value="viewer">查看者</option>
-                                </select>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="adminStatus">初始状态</label>
-                                <select id="adminStatus" class="form-select">
-                                    <option value="active">激活</option>
-                                    <option value="inactive">未激活</option>
-                                </select>
+                                <label for="confirmPassword">
+                                    <span class="required">*</span> 确认密码
+                                </label>
+                                <div class="password-input">
+                                    <input type="password" id="confirmPassword" class="form-input" required>
+                                    <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')" title="显示/隐藏密码">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-error" id="confirmPasswordError"></div>
                             </div>
                         </div>
                     </div>
                     
                     <div class="form-section">
-                        <h4 class="form-section-title">权限设置</h4>
-                        <div class="permissions-checkboxes">
-                            <div class="permission-group">
-                                <h5>任务管理权限</h5>
-                                <div class="checkbox-group">
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="task_view" checked>
-                                        <span class="checkmark"></span>
-                                        <span>查看任务</span>
-                                    </label>
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="task_create">
-                                        <span class="checkmark"></span>
-                                        <span>创建任务</span>
-                                    </label>
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="task_edit">
-                                        <span class="checkmark"></span>
-                                        <span>编辑任务</span>
-                                    </label>
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="task_delete">
-                                        <span class="checkmark"></span>
-                                        <span>删除任务</span>
-                                    </label>
-                                </div>
+                        <h4 class="form-section-title">管理员信息</h4>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="adminEmail">邮箱</label>
+                                <input type="email" id="adminEmail" class="form-input">
+                                <div class="form-error" id="emailError"></div>
                             </div>
                             
-                            <div class="permission-group">
-                                <h5>学生管理权限</h5>
-                                <div class="checkbox-group">
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="student_view">
-                                        <span class="checkmark"></span>
-                                        <span>查看学生</span>
-                                    </label>
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="student_create">
-                                        <span class="checkmark"></span>
-                                        <span>添加学生</span>
-                                    </label>
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="student_edit">
-                                        <span class="checkmark"></span>
-                                        <span>编辑学生信息</span>
-                                    </label>
-                                </div>
-                            </div>
-                            
-                            <div class="permission-group">
-                                <h5>系统管理权限</h5>
-                                <div class="checkbox-group">
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="system_settings">
-                                        <span class="checkmark"></span>
-                                        <span>系统设置</span>
-                                    </label>
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="admin_manage">
-                                        <span class="checkmark"></span>
-                                        <span>管理员管理</span>
-                                    </label>
-                                    <label class="checkbox">
-                                        <input type="checkbox" name="permissions" value="logs_view">
-                                        <span class="checkmark"></span>
-                                        <span>查看系统日志</span>
-                                    </label>
-                                </div>
+                            <div class="form-group">
+                                <label for="adminRole">
+                                    <span class="required">*</span> 角色
+                                </label>
+                                <select id="adminRole" class="form-select" required>
+                                    <option value="">请选择角色</option>
+                                    <option value="最高管理员">最高管理员</option>
+                                    <option value="行政管理员">行政管理员</option>
+                                </select>
+                                <div class="form-error" id="roleError"></div>
                             </div>
                         </div>
                     </div>
@@ -483,22 +298,24 @@
             </div>
             
             <div class="modal-footer">
-                <button class="btn-secondary" onclick="closeAddAdminModal()">
+                <button class="btn-secondary" onclick="closeModal('addAdminModal')" title="取消操作">
                     取消
                 </button>
-                <button class="btn-primary" onclick="addAdmin()">
-                    添加管理员
+                <button class="btn-primary" onclick="handleAddAdmin()" title="添加管理员">
+                    <i class="fas fa-plus"></i> 添加管理员
                 </button>
             </div>
         </div>
     </div>
-    
+
     <!-- 编辑管理员弹窗 -->
-    <div class="modal-overlay" id="editAdminModal" style="display: none;">
+    <div class="modal-overlay" id="editAdminModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title">编辑管理员</h3>
-                <button class="modal-close" onclick="closeEditAdminModal()">
+                <h3 class="modal-title">
+                    <i class="fas fa-edit"></i> 编辑管理员
+                </h3>
+                <button class="modal-close" onclick="closeModal('editAdminModal')" title="关闭弹窗">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -508,66 +325,60 @@
                     <input type="hidden" id="editAdminId">
                     
                     <div class="form-section">
-                        <h4 class="form-section-title">基本信息</h4>
+                        <h4 class="form-section-title">管理员信息</h4>
                         <div class="form-grid">
-                            <div class="form-group">
-                                <label for="editAdminName">姓名 *</label>
-                                <input type="text" id="editAdminName" class="form-input" required>
+                            <div class="form-group full-width">
+                                <label for="editAdminUsername">
+                                    <span class="required">*</span> 用户名
+                                </label>
+                                <input type="text" id="editAdminUsername" class="form-input" required readonly>
+                                <div class="form-hint">用户名不可修改</div>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label for="editAdminEmail">邮箱</label>
+                                <input type="email" id="editAdminEmail" class="form-input">
+                                <div class="form-error" id="editEmailError"></div>
                             </div>
                             
                             <div class="form-group">
-                                <label for="editAdminEmail">邮箱 *</label>
-                                <input type="email" id="editAdminEmail" class="form-input" required>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="editAdminPhone">手机号码 *</label>
-                                <input type="tel" id="editAdminPhone" class="form-input" required>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="editAdminDepartment">部门</label>
-                                <input type="text" id="editAdminDepartment" class="form-input">
+                                <label for="editAdminRole">
+                                    <span class="required">*</span> 角色
+                                </label>
+                                <select id="editAdminRole" class="form-select" required>
+                                    <option value="">请选择角色</option>
+                                    <option value="最高管理员">最高管理员</option>
+                                    <option value="行政管理员">行政管理员</option>
+                                </select>
+                                <div class="form-error" id="editRoleError"></div>
                             </div>
                         </div>
                     </div>
                     
                     <div class="form-section">
-                        <h4 class="form-section-title">账户设置</h4>
+                        <h4 class="form-section-title">修改密码</h4>
                         <div class="form-grid">
                             <div class="form-group">
-                                <label for="editAdminUsername">用户名 *</label>
-                                <input type="text" id="editAdminUsername" class="form-input" required readonly>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="editAdminRole">角色 *</label>
-                                <select id="editAdminRole" class="form-select" required>
-                                    <option value="">选择角色</option>
-                                    <option value="super">超级管理员</option>
-                                    <option value="admin">系统管理员</option>
-                                    <option value="task">任务管理员</option>
-                                    <option value="viewer">查看者</option>
-                                </select>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="editAdminStatus">状态</label>
-                                <select id="editAdminStatus" class="form-select">
-                                    <option value="active">激活</option>
-                                    <option value="inactive">未激活</option>
-                                    <option value="suspended">已停用</option>
-                                </select>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="editAdminPassword">重置密码</label>
+                                <label for="editAdminPassword">新密码</label>
                                 <div class="password-input">
-                                    <input type="password" id="editAdminPassword" class="form-input" placeholder="留空则不修改">
-                                    <button type="button" class="password-toggle" onclick="togglePassword('editAdminPassword')">
+                                    <input type="password" id="editAdminPassword" class="form-input" minlength="6">
+                                    <button type="button" class="password-toggle" onclick="togglePassword('editAdminPassword')" title="显示/隐藏密码">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
+                                <div class="form-hint">留空则不修改密码</div>
+                                <div class="form-error" id="editPasswordError"></div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="editConfirmPassword">确认新密码</label>
+                                <div class="password-input">
+                                    <input type="password" id="editConfirmPassword" class="form-input">
+                                    <button type="button" class="password-toggle" onclick="togglePassword('editConfirmPassword')" title="显示/隐藏密码">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-error" id="editConfirmPasswordError"></div>
                             </div>
                         </div>
                     </div>
@@ -575,11 +386,46 @@
             </div>
             
             <div class="modal-footer">
-                <button class="btn-secondary" onclick="closeEditAdminModal()">
+                <button class="btn-secondary" onclick="closeModal('editAdminModal')" title="取消操作">
                     取消
                 </button>
-                <button class="btn-primary" onclick="saveAdminChanges()">
-                    保存更改
+                <button class="btn-primary" onclick="handleEditAdmin()" title="保存更改">
+                    <i class="fas fa-save"></i> 保存更改
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-exclamation-triangle" style="color: #e74c3c;"></i> 确认删除
+                </h3>
+                <button class="modal-close" onclick="closeModal('deleteModal')" title="关闭弹窗">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div style="text-align: center; padding: 20px;">
+                    <i class="fas fa-trash-alt" style="font-size: 48px; color: #e74c3c; margin-bottom: 20px;"></i>
+                    <p id="deleteMessage" style="font-size: 16px; line-height: 1.6; color: var(--text-primary);">
+                        确定要删除此管理员吗？此操作不可撤销。
+                    </p>
+                    <p style="font-size: 14px; color: var(--text-secondary); margin-top: 10px;">
+                        删除后将无法恢复该管理员账号。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('deleteModal')" title="取消删除">
+                    取消
+                </button>
+                <button class="btn-danger" onclick="confirmDelete()" title="确认删除">
+                    <i class="fas fa-trash"></i> 确认删除
                 </button>
             </div>
         </div>

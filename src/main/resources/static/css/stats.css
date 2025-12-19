@@ -16,7 +16,7 @@
 }
 
 .page-title {
-    font-size: 22px; /* 统一页面主标题为22px */
+    font-size: 22px;
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 8px;
@@ -24,7 +24,7 @@
 
 .page-subtitle {
     color: var(--text-secondary);
-    font-size: 13px; /* 统一副标题为13px */
+    font-size: 13px;
 }
 
 .header-actions {
@@ -43,13 +43,13 @@
 }
 
 .period-btn {
-    padding: 6px 12px; /* 调整内边距 */
+    padding: 6px 12px;
     background-color: var(--bg-primary);
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
     transition: all var(--transition-fast);
-    font-size: 12px; /* 统一按钮文字为12px-13px */
+    font-size: 12px;
     font-weight: 500;
     white-space: nowrap;
 }
@@ -74,7 +74,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px; /* 统一按钮文字为12px-13px */
+    font-size: 12px;
     white-space: nowrap;
     min-height: 40px;
 }
@@ -113,7 +113,7 @@
 .metric-card {
     background-color: var(--bg-primary);
     border-radius: var(--radius-md);
-    padding: 18px; /* 调整内边距 */
+    padding: 18px;
     border: 1px solid var(--border-light);
     transition: all var(--transition-normal);
 }
@@ -132,24 +132,24 @@
 }
 
 .metric-icon {
-    width: 42px; /* 调整大小 */
+    width: 42px;
     height: 42px;
-    border-radius: 10px; /* 调整圆角 */
+    border-radius: 10px;
     background: linear-gradient(135deg, #3498db, #2980b9);
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: 18px; /* 调整图标大小 */
+    font-size: 18px;
 }
 
 .metric-trend {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 6px; /* 调整内边距 */
-    border-radius: 10px; /* 调整圆角 */
-    font-size: 11px; /* 统一辅助文字为11px */
+    padding: 3px 6px;
+    border-radius: 10px;
+    font-size: 11px;
     font-weight: 600;
 }
 
@@ -158,17 +158,12 @@
     color: var(--success-color);
 }
 
-.metric-trend.down {
-    background-color: rgba(231, 76, 60, 0.1);
-    color: var(--accent-color);
-}
-
 .metric-content {
     margin-bottom: 15px;
 }
 
 .metric-value {
-    font-size: 24px; /* 调整为24px */
+    font-size: 24px;
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 5px;
@@ -176,7 +171,7 @@
 }
 
 .metric-label {
-    font-size: 13px; /* 统一次要内容为13px */
+    font-size: 13px;
     color: var(--text-secondary);
     font-weight: 500;
 }
@@ -196,14 +191,14 @@
 }
 
 .detail-label {
-    font-size: 10px; /* 统一辅助文字为10px */
+    font-size: 10px;
     color: var(--text-light);
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .detail-value {
-    font-size: 13px; /* 统一次要内容为13px */
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-primary);
 }
@@ -235,6 +230,10 @@
     border: 1px solid var(--border-light);
 }
 
+.chart-card.full-width {
+    grid-column: 1 / -1;
+}
+
 .chart-header {
     display: flex;
     justify-content: space-between;
@@ -245,7 +244,7 @@
 }
 
 .chart-title {
-    font-size: 14px; /* 统一主要内容为14px */
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-primary);
     margin: 0;
@@ -255,7 +254,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 11px; /* 统一辅助文字为11px */
+    font-size: 11px;
 }
 
 .legend-item {
@@ -265,7 +264,7 @@
 }
 
 .legend-color {
-    width: 10px; /* 调整大小 */
+    width: 10px;
     height: 10px;
     border-radius: 2px;
 }
@@ -276,12 +275,12 @@
 }
 
 .chart-btn {
-    padding: 5px 10px; /* 调整内边距 */
+    padding: 5px 10px;
     background-color: var(--bg-tertiary);
     border: 1px solid var(--border-light);
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
-    font-size: 11px; /* 统一辅助文字为11px */
+    font-size: 11px;
     font-weight: 500;
     cursor: pointer;
     transition: all var(--transition-fast);
@@ -299,7 +298,7 @@
 }
 
 .chart-container {
-    height: 220px; /* 调整高度 */
+    height: 220px;
     width: 100%;
     position: relative;
 }
@@ -328,7 +327,7 @@
 }
 
 .section-title {
-    font-size: 16px; /* 统一区块标题为16px */
+    font-size: 16px;
     font-weight: 600;
     color: var(--text-primary);
     margin: 0;
@@ -356,7 +355,7 @@
     font-weight: 600;
     color: var(--text-primary);
     border-bottom: 1px solid var(--border-light);
-    font-size: 12px; /* 统一表格标题为12px */
+    font-size: 12px;
     white-space: nowrap;
 }
 
@@ -372,7 +371,7 @@
 .stats-table td {
     padding: 15px;
     color: var(--text-secondary);
-    font-size: 13px; /* 统一表格内容为13px */
+    font-size: 13px;
     vertical-align: middle;
 }
 
@@ -382,19 +381,103 @@
     color: var(--text-primary);
 }
 
+/* 状态徽章样式 */
+.status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.status-completed {
+    background-color: rgba(46, 204, 113, 0.1);
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, 0.3);
+}
+
+.status-inprogress {
+    background-color: rgba(241, 196, 15, 0.1);
+    color: #f1c40f;
+    border: 1px solid rgba(241, 196, 15, 0.3);
+}
+
+.status-pending {
+    background-color: rgba(52, 152, 219, 0.1);
+    color: #3498db;
+    border: 1px solid rgba(52, 152, 219, 0.3);
+}
+
+.status-other {
+    background-color: rgba(149, 165, 166, 0.1);
+    color: #95a5a6;
+    border: 1px solid rgba(149, 165, 166, 0.3);
+}
+
+/* 按钮样式 */
+.btn-small {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    border: none;
+    background-color: var(--secondary-color);
+    color: white;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 2px;
+}
+
+.btn-small:hover {
+    background-color: #2980b9;
+    transform: translateY(-1px);
+}
+
+.btn-small.btn-secondary {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-light);
+}
+
+.btn-small.btn-secondary:hover {
+    background-color: var(--bg-tertiary);
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);
+}
+
+/* 表格中的操作按钮容器 */
+.stats-table td:last-child {
+    display: flex;
+    gap: 5px;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+/* 百分比样式增强 */
 .percentage-cell {
     font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
 }
 
 .percentage-high {
+    background-color: rgba(46, 204, 113, 0.1);
     color: var(--success-color);
 }
 
 .percentage-medium {
+    background-color: rgba(241, 196, 15, 0.1);
     color: #f1c40f;
 }
 
 .percentage-low {
+    background-color: rgba(231, 76, 60, 0.1);
     color: var(--accent-color);
 }
 
@@ -464,11 +547,22 @@
     .stats-table th,
     .stats-table td {
         padding: 10px 8px;
-        font-size: 12px; /* 在小屏幕时调整为12px */
+        font-size: 12px;
     }
     
     .metric-value {
-        font-size: 20px; /* 在小屏幕时调整为20px */
+        font-size: 20px;
+    }
+    
+    .stats-table td:last-child {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+    }
+    
+    .btn-small {
+        width: 100%;
+        justify-content: center;
     }
 }
 
@@ -487,15 +581,21 @@
     
     .chart-btn {
         padding: 4px 8px;
-        font-size: 10px; /* 在小屏幕时调整为10px */
+        font-size: 10px;
     }
     
     .period-btn {
         padding: 5px 10px;
-        font-size: 11px; /* 在小屏幕时调整为11px */
+        font-size: 11px;
     }
     
     .page-title {
-        font-size: 20px; /* 在小屏幕时调整为20px */
+        font-size: 20px;
+    }
+    
+    .status-badge,
+    .btn-small {
+        font-size: 10px;
+        padding: 3px 6px;
     }
 }

@@ -115,7 +115,7 @@
                         <i class="fas fa-filter"></i>
                         高级筛选
                     </button>
-                    <button class="btn-secondary" onclick="exportData()">
+                    <button class="btn-secondary" onclick="window.location.href='export-data.html'">
                         <i class="fas fa-file-export"></i>
                         导出数据
                     </button>
@@ -140,18 +140,6 @@
             <!-- 高级筛选区域 -->
             <div class="advanced-filters" id="advancedFilters">
                 <div class="filter-grid">
-                    <div class="filter-group">
-                        <label class="filter-label">任务状态</label>
-                        <select class="filter-select" id="statusFilter">
-                            <option value="">全部状态</option>
-                            <option value="pending">待确认</option>
-                            <option value="confirmed">已确认</option>
-                            <option value="rejected">已拒绝</option>
-                            <option value="in-progress">进行中</option>
-                            <option value="completed">已完成</option>
-                        </select>
-                    </div>
-                    
                     <div class="filter-group">
                         <label class="filter-label">任务类型</label>
                         <select class="filter-select" id="typeFilter">
@@ -202,7 +190,7 @@
                     <div class="section-info">
                         <h3 class="section-title">任务列表</h3>
                         <div class="tasks-count">
-                            共 <span id="totalTasks">28</span> 个任务，<span id="pendingTasks" class="highlight">7</span> 个待确认
+                            共 <span id="totalTasks">28</span> 个任务
                         </div>
                     </div>
                 </div>
@@ -215,7 +203,7 @@
                                 <tr>
                                     <th class="task-title-col">任务名称</th>
                                     <th class="task-assignee-col">需求人数</th>
-                                    <th class="task-status-col">状态</th>
+                                    <th class="task-status-col">类型</th>
                                     <th class="task-time-col">发布时间</th>
                                     <th class="task-deadline-col">截止时间</th>
                                     <th class="task-actions-col">操作</th>
@@ -233,17 +221,12 @@
                                         <div class="requirement-info">
                                             <span class="requirement-badge">2人</span>
                                             <div class="requirement-details">
-                                                <div class="requirement-progress">
-                                                    <div class="progress-bar">
-                                                        <div class="progress-fill progress-50-75" style="width: 50%"></div>
-                                                    </div>
-                                                    <span class="progress-text">1/2人</span>
-                                                </div>
+                                                已确认：1人
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="status-badge status-pending">待确认</span>
+                                        <span class="type-badge type-assistant">助教</span>
                                     </td>
                                     <td>2023-11-15</td>
                                     <td>
@@ -278,17 +261,12 @@
                                         <div class="requirement-info">
                                             <span class="requirement-badge">1人</span>
                                             <div class="requirement-details">
-                                                <div class="requirement-progress">
-                                                    <div class="progress-bar">
-                                                        <div class="progress-fill progress-25-50" style="width: 100%"></div>
-                                                    </div>
-                                                    <span class="progress-text">1/1人</span>
-                                                </div>
+                                                已确认：1人
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="status-badge status-confirmed">已确认</span>
+                                        <span class="type-badge type-non-assistant">非助教</span>
                                     </td>
                                     <td>2023-10-20</td>
                                     <td>
@@ -323,17 +301,12 @@
                                         <div class="requirement-info">
                                             <span class="requirement-badge">3人</span>
                                             <div class="requirement-details">
-                                                <div class="requirement-progress">
-                                                    <div class="progress-bar">
-                                                        <div class="progress-fill progress-0-25" style="width: 0%"></div>
-                                                    </div>
-                                                    <span class="progress-text">0/3人</span>
-                                                </div>
+                                                已确认：0人
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="status-badge status-pending">待确认</span>
+                                        <span class="type-badge type-non-assistant">非助教</span>
                                     </td>
                                     <td>2023-11-10</td>
                                     <td>
@@ -368,17 +341,12 @@
                                         <div class="requirement-info">
                                             <span class="requirement-badge">2人</span>
                                             <div class="requirement-details">
-                                                <div class="requirement-progress">
-                                                    <div class="progress-bar">
-                                                        <div class="progress-fill progress-0-25" style="width: 0%"></div>
-                                                    </div>
-                                                    <span class="progress-text">0/2人</span>
-                                                </div>
+                                                已确认：0人
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="status-badge status-rejected">已拒绝</span>
+                                        <span class="type-badge type-non-assistant">非助教</span>
                                     </td>
                                     <td>2023-10-10</td>
                                     <td>
@@ -413,17 +381,12 @@
                                         <div class="requirement-info">
                                             <span class="requirement-badge">4人</span>
                                             <div class="requirement-details">
-                                                <div class="requirement-progress">
-                                                    <div class="progress-bar">
-                                                        <div class="progress-fill progress-50-75" style="width: 25%"></div>
-                                                    </div>
-                                                    <span class="progress-text">1/4人</span>
-                                                </div>
+                                                已确认：1人
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="status-badge status-confirmed">已确认</span>
+                                        <span class="type-badge type-non-assistant">非助教</span>
                                     </td>
                                     <td>2023-11-05</td>
                                     <td>
@@ -458,17 +421,12 @@
                                         <div class="requirement-info">
                                             <span class="requirement-badge">2人</span>
                                             <div class="requirement-details">
-                                                <div class="requirement-progress">
-                                                    <div class="progress-bar">
-                                                        <div class="progress-fill progress-75-100" style="width: 100%"></div>
-                                                    </div>
-                                                    <span class="progress-text">2/2人</span>
-                                                </div>
+                                                已确认：2人
                                             </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="status-badge status-completed">已完成</span>
+                                        <span class="type-badge type-assistant">助教</span>
                                     </td>
                                     <td>2023-10-25</td>
                                     <td>
@@ -546,7 +504,6 @@
                                     <th class="task-assignee-col">申请人</th>
                                     <th class="task-status-col">申请状态</th>
                                     <th class="task-time-col">申请时间</th>
-                                    <th class="task-deadline-col">提交材料</th>
                                     <th class="task-actions-col">操作</th>
                                 </tr>
                             </thead>
@@ -568,12 +525,6 @@
                                         <span class="status-badge status-pending">待审核</span>
                                     </td>
                                     <td>2023-11-20</td>
-                                    <td>
-                                        <div class="application-materials">
-                                            <span class="material-badge">简历</span>
-                                            <span class="material-badge">成绩单</span>
-                                        </div>
-                                    </td>
                                     <td>
                                         <div class="action-buttons">
                                             <button class="action-btn view-btn" title="查看申请" onclick="viewApplication(1)">
@@ -607,12 +558,6 @@
                                     </td>
                                     <td>2023-10-25</td>
                                     <td>
-                                        <div class="application-materials">
-                                            <span class="material-badge">简历</span>
-                                            <span class="material-badge">证书</span>
-                                        </div>
-                                    </td>
-                                    <td>
                                         <div class="action-buttons">
                                             <button class="action-btn view-btn" title="查看申请" onclick="viewApplication(2)">
                                                 <i class="far fa-eye"></i>
@@ -641,12 +586,6 @@
                                         <span class="status-badge status-pending">待审核</span>
                                     </td>
                                     <td>2023-11-18</td>
-                                    <td>
-                                        <div class="application-materials">
-                                            <span class="material-badge">简历</span>
-                                            <span class="material-badge">论文</span>
-                                        </div>
-                                    </td>
                                     <td>
                                         <div class="action-buttons">
                                             <button class="action-btn view-btn" title="查看申请" onclick="viewApplication(3)">
@@ -726,26 +665,6 @@
         </div>
     </div>
 
-    <!-- 初始化失败弹窗 -->
-    <div class="error-modal" id="initErrorModal" style="display: none;">
-        <div class="error-modal-content">
-            <div class="error-modal-icon">
-                <i class="fas fa-exclamation-triangle"></i>
-            </div>
-            <div class="error-modal-text">
-                <h3>页面初始化失败</h3>
-                <p>抱歉，任务管理页面加载时出现问题。请刷新页面或稍后再试。</p>
-            </div>
-            <div class="error-modal-actions">
-                <button class="btn-secondary" onclick="closeErrorModal()">关闭</button>
-                <button class="btn-primary" onclick="refreshPage()">刷新页面</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="js/theme.js"></script>
-    <script src="js/admin-tasks.js"></script>
-    <script src="js/notification.js"></script>
     <script>
         // 简单JavaScript交互
         function toggleAdvancedFilters() {
@@ -753,14 +672,8 @@
             filters.classList.toggle('active');
         }
         
-        function switchView(view) {
-            const tableBtns = document.querySelectorAll('.view-btn');
-            tableBtns.forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-        }
-        
         function exportData() {
-            alert('导出功能开发中...');
+            window.location.href = 'export-data.html';
         }
         
         function newTask() {
@@ -768,7 +681,6 @@
         }
         
         function clearFilters() {
-            document.getElementById('statusFilter').value = '';
             document.getElementById('typeFilter').value = '';
             document.getElementById('timeFilter').value = '';
             document.getElementById('deadlineFilter').value = '';
@@ -782,7 +694,7 @@
         
         // 任务操作函数
         function editTask(taskId) {
-            alert(`编辑任务 ${taskId} (功能开发中)`);
+            window.location.href = `task-edit.html?id=${taskId}`;
         }
         
         function viewTask(taskId) {
@@ -791,30 +703,126 @@
         
         function deleteTask(taskId) {
             if (confirm('确定要删除这个任务吗？此操作不可撤销。')) {
-                alert(`删除任务 ${taskId} (功能开发中)`);
+                // 模拟删除操作
+                const row = document.querySelector(`tr[onclick*="${taskId}"]`) || 
+                           document.querySelector(`tr:has(button[onclick*="deleteTask(${taskId})"])`);
+                if (row) {
+                    row.style.opacity = '0.5';
+                    row.style.pointerEvents = 'none';
+                }
+                setTimeout(() => {
+                    alert(`任务 ${taskId} 已删除`);
+                    if (row) {
+                        row.remove();
+                        // 更新任务计数
+                        const totalTasks = document.getElementById('totalTasks');
+                        if (totalTasks) {
+                            totalTasks.textContent = parseInt(totalTasks.textContent) - 1;
+                        }
+                    }
+                }, 500);
             }
         }
         
         // 申请操作函数
         function viewApplication(appId) {
-            alert(`查看申请 ${appId} (功能开发中)`);
+            window.location.href = `task-process.html?id=${appId}`;
         }
         
         function approveApplication(appId) {
             if (confirm('确定要通过这个申请吗？')) {
-                alert(`通过申请 ${appId} (功能开发中)`);
+                // 模拟通过操作
+                const statusElement = document.querySelector(`tr:has(button[onclick*="approveApplication(${appId})"]) .status-badge`);
+                if (statusElement) {
+                    statusElement.className = 'status-badge status-confirmed';
+                    statusElement.textContent = '已通过';
+                    
+                    // 更新按钮
+                    const approveBtn = document.querySelector(`button[onclick*="approveApplication(${appId})"]`);
+                    const rejectBtn = document.querySelector(`button[onclick*="rejectApplication(${appId})"]`);
+                    if (approveBtn) approveBtn.style.display = 'none';
+                    if (rejectBtn) rejectBtn.style.display = 'none';
+                    
+                    // 添加撤销按钮
+                    const actionButtons = approveBtn.parentElement;
+                    if (actionButtons) {
+                        const undoBtn = document.createElement('button');
+                        undoBtn.className = 'action-btn undo-btn';
+                        undoBtn.title = '撤销';
+                        undoBtn.innerHTML = '<i class="fas fa-undo"></i>';
+                        undoBtn.onclick = function() { undoApplication(appId); };
+                        actionButtons.appendChild(undoBtn);
+                    }
+                }
+                
+                // 显示成功提示
+                setTimeout(() => {
+                    alert('成功通过该申请');
+                }, 300);
             }
         }
         
         function rejectApplication(appId) {
             if (confirm('确定要拒绝这个申请吗？')) {
-                alert(`拒绝申请 ${appId} (功能开发中)`);
+                // 模拟拒绝操作
+                const statusElement = document.querySelector(`tr:has(button[onclick*="rejectApplication(${appId})"]) .status-badge`);
+                if (statusElement) {
+                    statusElement.className = 'status-badge status-rejected';
+                    statusElement.textContent = '已拒绝';
+                    
+                    // 更新按钮
+                    const approveBtn = document.querySelector(`button[onclick*="approveApplication(${appId})"]`);
+                    const rejectBtn = document.querySelector(`button[onclick*="rejectApplication(${appId})"]`);
+                    if (approveBtn) approveBtn.style.display = 'none';
+                    if (rejectBtn) rejectBtn.style.display = 'none';
+                    
+                    // 添加撤销按钮
+                    const actionButtons = approveBtn.parentElement;
+                    if (actionButtons) {
+                        const undoBtn = document.createElement('button');
+                        undoBtn.className = 'action-btn undo-btn';
+                        undoBtn.title = '撤销';
+                        undoBtn.innerHTML = '<i class="fas fa-undo"></i>';
+                        undoBtn.onclick = function() { undoApplication(appId); };
+                        actionButtons.appendChild(undoBtn);
+                    }
+                }
+                
+                // 显示成功提示
+                setTimeout(() => {
+                    alert('成功拒绝该申请');
+                }, 300);
             }
         }
         
         function undoApplication(appId) {
             if (confirm('确定要撤销这个申请的审核状态吗？')) {
-                alert(`撤销申请 ${appId} (功能开发中)`);
+                // 模拟撤销操作
+                const statusElement = document.querySelector(`tr:has(button[onclick*="undoApplication(${appId})"]) .status-badge`);
+                if (statusElement) {
+                    statusElement.className = 'status-badge status-pending';
+                    statusElement.textContent = '待审核';
+                    
+                    // 恢复按钮
+                    const actionButtons = statusElement.closest('tr').querySelector('.action-buttons');
+                    if (actionButtons) {
+                        actionButtons.innerHTML = `
+                            <button class="action-btn view-btn" title="查看申请" onclick="viewApplication(${appId})">
+                                <i class="far fa-eye"></i>
+                            </button>
+                            <button class="action-btn approve-btn" title="通过" onclick="approveApplication(${appId})">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="action-btn reject-btn" title="拒绝" onclick="rejectApplication(${appId})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                    }
+                }
+                
+                setTimeout(() => {
+                    alert('申请状态已撤销');
+                }, 300);
             }
         }
         
@@ -823,19 +831,6 @@
                 localStorage.removeItem('docim_user');
                 window.location.href = 'index.html';
             }
-        }
-        
-        // 弹窗函数
-        function showErrorModal() {
-            document.getElementById('initErrorModal').style.display = 'flex';
-        }
-        
-        function closeErrorModal() {
-            document.getElementById('initErrorModal').style.display = 'none';
-        }
-        
-        function refreshPage() {
-            window.location.reload();
         }
         
         // 页面加载完成后执行
@@ -849,7 +844,8 @@
                     const user = JSON.parse(userData);
                     const usernameElement = document.getElementById('username');
                     if (usernameElement) {
-                        usernameElement.textContent = user.name + (user.role === 'admin' ? '老师' : '博士');
+                        // 直接显示为"李老师"
+                        usernameElement.textContent = '李老师';
                     }
                 }
             } catch (error) {
@@ -860,31 +856,19 @@
             const clearSearchBtn = document.getElementById('clearSearch');
             const searchInput = document.getElementById('taskSearch');
             
-            clearSearchBtn.addEventListener('click', function() {
-                searchInput.value = '';
-                searchInput.focus();
-            });
-            
-            // 搜索框输入事件
-            searchInput.addEventListener('input', function() {
-                clearSearchBtn.style.display = this.value ? 'flex' : 'none';
-            });
-            
-            // 初始化清除按钮状态
-            clearSearchBtn.style.display = searchInput.value ? 'flex' : 'none';
-            
-            // 初始化通知系统
-            if (!window.notificationSystem) {
-                window.notificationSystem = new NotificationSystem();
-                window.notificationSystem.init();
-            }
-            
-            // 模拟页面初始化失败
-            const shouldShowError = Math.random() < 0.05; // 5%几率显示错误
-            if (shouldShowError) {
-                setTimeout(() => {
-                    showErrorModal();
-                }, 1000);
+            if (clearSearchBtn && searchInput) {
+                clearSearchBtn.addEventListener('click', function() {
+                    searchInput.value = '';
+                    searchInput.focus();
+                });
+                
+                // 搜索框输入事件
+                searchInput.addEventListener('input', function() {
+                    clearSearchBtn.style.display = this.value ? 'flex' : 'none';
+                });
+                
+                // 初始化清除按钮状态
+                clearSearchBtn.style.display = searchInput.value ? 'flex' : 'none';
             }
         });
     </script>

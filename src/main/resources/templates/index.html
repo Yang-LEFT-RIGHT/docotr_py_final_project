@@ -300,7 +300,6 @@
             }
         }
     </style>
-    <script src="/js/axios.min.js"></script>
 </head>
 <body>
     <div class="login-page">
@@ -414,21 +413,15 @@
             }
         }
         
-        // 模拟跳转延迟
-        function simulateRedirect(url, message) {
+        // 修改后的跳转函数 - 移除了alert弹窗
+        function simulateRedirect(url) {
             const loginBtn = document.getElementById('loginButton');
-            const btnText = loginBtn.querySelector('.btn-text');
-            
-            // 保存原始文本
-            const originalText = btnText.innerHTML;
             
             // 显示加载状态
             loginBtn.classList.add('loading');
             
-            // 显示成功消息
+            // 延迟800ms后直接跳转，不显示弹窗
             setTimeout(() => {
-                alert(message);
-                // 实际跳转到对应页面
                 window.location.href = url;
             }, 800);
         }
@@ -438,7 +431,6 @@
             const username = document.getElementById('username').value.trim();
             const password = document.getElementById('password').value;
             const role = document.querySelector('.role-btn.active').dataset.role;
-            console.log(username,password,role);
             
             // 验证输入
             if (!username) {
@@ -458,77 +450,36 @@
                 const userData = {
                     id: username,
                     name: '张三',
-                    role: '博士生',
+                    role: 'student',  // 修改为英文：student
                     email: 'zhangsan@university.edu.cn',
                     department: '计算机科学与技术学院',
                     phone: '13800138000'
                 };
                 localStorage.setItem('docim_user', JSON.stringify(userData));
                 
-                // 显示加载动画并跳转到博士生面板
-                simulateRedirect('student-dashboard.html', '登录成功！正在跳转到博士生面板...');
+                // 直接跳转到博士生面板，不显示弹窗
+                simulateRedirect('student-dashboard.html');
                 
             } else if (role === 'admin' && username === 'A2023001' && password === '123456') {
                 const userData = {
                     id: username,
-                    name: '王管理员',
-                    role: '系统管理员',
+                    name: '李四',
+                    role: 'admin',  // 修改为英文：admin
                     email: 'admin@university.edu.cn'
                 };
                 localStorage.setItem('docim_user', JSON.stringify(userData));
                 
-                // 显示加载动画并跳转到管理员面板
-                simulateRedirect('admin-dashboard.html', '登录成功！正在跳转到管理员面板...');
+                // 直接跳转到管理员面板，不显示弹窗
+                simulateRedirect('admin-dashboard.html');
                 
             } else {
-                console.log('开始登陆');
-                // 直接执行登录请求，不使用嵌套函数
-                (async () => {
-                    try {
-                        const response = await fetch('/login', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({
-                                username: username,
-                                password: password,
-                                role: role
-                            })
-                        });
-                        
-                        // 检查响应是否成功
-                        if (!response.ok) {
-                            throw new Error(`HTTP error! status: ${response.status}`);
-                        }
-                        
-                        const data = await response.json();
-                        console.log("检查是否会有登陆响应");
-                        console.log('登录响应:', data);
-                        
-                        if(data.message === "登录成功"){
-                            let userData=data.student;
-                            localStorage.setItem('docim_user', JSON.stringify(userData));
-                            if(role === "student"){
-                                simulateRedirect('student-dashboard.html', '登录成功！正在跳转到博士生面板...');
-                            }
-                            else{
-                                simulateRedirect('admin-dashboard.html', '登录成功！正在跳转到管理员面板...');
-                            }
-                        }
-                        else{
-                            alert(data);
-                        }
-                    } catch (error) {
-                        console.error('登录请求失败:', error);
-                        alert('登录请求失败，请检查网络连接或服务器状态');
-                    }
-                })();
+                alert('用户名或密码错误，请使用演示账号登录\n\n博士生账号：2401111713 / 123456\n管理员账号：A2023001 / 123456');
             }
         }
         
         // 回车键登录
         document.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
-                console.log('Enter key pressed');
                 login();
             }
         });
@@ -550,11 +501,22 @@
             const userData = localStorage.getItem('docim_user');
             if (userData) {
                 const user = JSON.parse(userData);
-                const confirmRedirect = confirm(`检测到您已登录为：${user.name} (${user.role})\n是否直接跳转到${user.role === '博士生' ? '学生' : '管理员'}面板？`);
+                
+                // 修改角色显示名称
+                let roleDisplayName = '';
+                if (user.role === 'student') {
+                    roleDisplayName = '博士生';
+                } else if (user.role === 'admin') {
+                    roleDisplayName = '管理员';
+                } else {
+                    roleDisplayName = user.role;
+                }
+                
+                const confirmRedirect = confirm(`检测到您已登录为：${user.name} (${roleDisplayName})\n是否直接跳转到${roleDisplayName}面板？`);
                 if (confirmRedirect) {
-                    if (user.role === '博士生') {
+                    if (user.role === 'student') {
                         window.location.href = 'student-dashboard.html';
-                    } else {
+                    } else if (user.role === 'admin') {
                         window.location.href = 'admin-dashboard.html';
                     }
                 } else {
