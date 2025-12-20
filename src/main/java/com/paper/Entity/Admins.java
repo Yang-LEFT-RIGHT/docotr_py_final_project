@@ -10,11 +10,18 @@ public class Admins {
     private String email;
     private LocalDateTime created_at;
     private LocalDateTime updated_at;
+    private String employee_id;
     public int getAdmin_id(){
         return admin_id;
     }
     public void setAdmin_id(int admin_id){
         this.admin_id=admin_id;
+    }
+    public String getEmployee_id(){
+        return employee_id;
+    }
+    public void setEmployee_id(String employee_id){
+        this.employee_id=employee_id;
     }
     public String getUsername(){
         return username;

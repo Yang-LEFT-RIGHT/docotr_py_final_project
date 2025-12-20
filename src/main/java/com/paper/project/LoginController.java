@@ -12,6 +12,9 @@ import java.util.Map;
 
 import com.paper.BBM.UserManager;
 import com.paper.Entity.Students;
+import com.paper.Entity.Admins;
+
+
 
 import com.paper.Entity.LoginRequest;
 
@@ -19,8 +22,7 @@ import com.paper.Entity.LoginRequest;
 
 @Controller
 public class LoginController {
-    //@RequestMapping("/login")
-    @PostMapping("/login")
+    @PostMapping("api/login/student")
     @ResponseBody
     public Object login(@RequestBody LoginRequest loginRequest) throws ClassNotFoundException, SQLException{
         Students student=new Students();
@@ -47,17 +49,44 @@ public class LoginController {
                     return response;
                 }
             }
-            /*else if(loginRequest.getRole().equals("admin")){
-                Teachers teacher=new Teachers();
-                teacher.setName(loginRequest.getUsername());
-                teacher.setPassword(loginRequest.getPassword());
-                if(usermanager.login_Teacher(teacher)){
-                    return "登录成功";
+            else{
+                Map<String,Object> response=new HashMap<>();
+                response.put("message", "角色错误");
+                response.put("code",0);
+                return response;
+            }
+        } finally {
+            // 确保关闭数据库连接
+            if (usermanager != null) {
+                usermanager.close();
+            }
+        }
+    }
+    @PostMapping("api/login/teacher")
+    @ResponseBody
+    public Object loginTeacher(@RequestBody LoginRequest loginRequest) throws ClassNotFoundException, SQLException{
+        Admins admin=new Admins();
+        UserManager usermanager=null;
+        try {
+            usermanager=new UserManager();
+            if(loginRequest.getRole().equals("admin")){
+                admin.setEmployee_id(loginRequest.getUsername());
+                admin.setPassword_hash(loginRequest.getPassword());
+                if(usermanager.login_Admin(admin)){
+                    admin=usermanager.fetch_info_Admin(admin.getEmployee_id());
+                    Map<String,Object> response=new HashMap<>();
+                    response.put("message", "登录成功");
+                    response.put("code",1);
+                    response.put("admin",admin);
+                    return response;
                 }
                 else{
-                    return "用户名或密码错误";
+                    Map<String,Object> response=new HashMap<>();
+                    response.put("message", "用户名或密码错误");
+                    response.put("code",0);
+                    return response;
                 }
-            }*/
+            }
             else{
                 Map<String,Object> response=new HashMap<>();
                 response.put("message", "角色错误");

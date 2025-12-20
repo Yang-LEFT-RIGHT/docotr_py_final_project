@@ -11,6 +11,7 @@ import org.mindrot.jbcrypt.BCrypt; // 若未导入，也需添加（PasswordAuth
 
 import com.paper.DBM.MySQLHelper;
 import com.paper.Entity.Students;
+import com.paper.Entity.Admins;
 
 import jakarta.mail.Authenticator;
 import jakarta.mail.Message;
@@ -20,6 +21,8 @@ import jakarta.mail.Session;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import java.util.ArrayList;
+import java.util.List;
 
 /*负责实现关于用户表功能的业务逻辑类*/
 public class UserManager {
@@ -51,6 +54,37 @@ public class UserManager {
                 if(set.next()){
                     String storedHashedPassword = set.getString("password");
                     if (BCrypt.checkpw(student.getPassword(), storedHashedPassword)) {
+                        f = true;
+                    }
+                }
+            }
+        } finally {
+            // 关闭ResultSet
+            if (set != null) {
+                try {
+                    set.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return f;
+    }
+
+    public boolean login_Admin(Admins admin) throws SQLException{
+        boolean f = false;
+        // 使用参数化查询，修复原SQL语句的语法错误和注入风险
+        String sqlString = "SELECT PASSWORD_HASH FROM admins WHERE admin_id = ?";
+        Map<String,Object> map = mysqlhelper.executeSQLWithSelect(sqlString, admin.getAdmin_id());
+        
+        ResultSet set = null;
+        try {
+            if(map.get("result") != null){
+                set = (ResultSet) map.get("result");
+                // 检查是否有结果
+                if(set.next()){
+                    String storedHashedPassword = set.getString("password_hash");
+                    if (BCrypt.checkpw(admin.getPassword_hash(), storedHashedPassword)) {
                         f = true;
                     }
                 }
@@ -104,6 +138,78 @@ public class UserManager {
             }
         }
         return student;
+    }
+
+    public List<Students> fetch_info_Stu_all() throws SQLException{
+        List<Students> students = new ArrayList<>();
+        // 使用参数化查询，修复原SQL语句的语法错误和注入风险
+        String sqlString = "SELECT * FROM students";
+        Map<String,Object> map = mysqlhelper.executeSQLWithSelect(sqlString);
+        ResultSet set=null;
+        try {
+            if(map.get("result") != null){
+                set = (ResultSet) map.get("result");
+                // 检查是否有结果
+                while(set.next()){
+                    Students student = new Students();
+                    student.setStudent_id(set.getString("student_id"));
+                    student.setPassword(set.getString("password"));
+                    student.setName(set.getString("name"));
+                    student.setPhone(set.getString("phone"));
+                    student.setEmail(set.getString("email"));
+                    student.setMajor(set.getString("major"));
+                    student.setStudent_type(set.getString("student_type"));
+                    student.setSupervisor_id(set.getString("supervisor_id"));
+                    student.setEnrollment_year(set.getInt("enrollment_year"));
+                    student.setTraining_mode(set.getString("training_mode"));
+                    student.setStudent_id(set.getString("student_id"));
+                    student.setWechat_id(set.getString("wechat_id"));
+                    students.add(student);
+                }
+            }
+        } finally {
+            // 关闭ResultSet
+            if (set != null) {
+                try {
+                    set.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return students;
+    }
+
+    public Admins fetch_info_Admin(String employee_id) throws SQLException{
+        Admins admin = new Admins();
+        // 使用参数化查询，修复原SQL语句的语法错误和注入风险
+        String sqlString = "SELECT * FROM admins WHERE employee_id = ?";
+        Map<String,Object> map = mysqlhelper.executeSQLWithSelect(sqlString, employee_id);
+        ResultSet set=null;
+        try {
+            if(map.get("result") != null){
+                set = (ResultSet) map.get("result");
+                // 检查是否有结果
+                if(set.next()){
+                    admin.setAdmin_id(set.getInt("admin_id"));
+                    admin.setUsername(set.getString("username"));
+                    admin.setPassword_hash(set.getString("password_hash"));
+                    admin.setRole(set.getString("role"));
+                    admin.setEmail(set.getString("email"));
+                    admin.setEmployee_id(set.getString("employee_id"));
+                }
+            }
+        } finally {
+            // 关闭ResultSet
+            if (set != null) {
+                try {
+                    set.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return admin;
     }
 
     public String updateContactInfo_Stu(Students student) throws SQLException{

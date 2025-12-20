@@ -17,7 +17,7 @@ import java.sql.SQLException;
 
 @Controller
 public class SaveController {
-    @PostMapping("/save-basic-info")
+    @PostMapping("api/save-basic-info")
     @ResponseBody
     public Object saveBasicInfo(@RequestBody BasicInfoRequest basicInfoRequest) throws ClassNotFoundException, SQLException {
         // 处理基本信息保存逻辑
@@ -63,7 +63,7 @@ public class SaveController {
         }
     }
 
-    @PostMapping("/save-contant-info")
+    @PostMapping("api/save-contant-info")
     @ResponseBody
     public Object saveContactInfo(@RequestBody ContactInfoRequest contactInfoRequest) throws ClassNotFoundException, SQLException {
         // 处理联系信息保存逻辑

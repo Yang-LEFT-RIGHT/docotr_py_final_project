@@ -9,7 +9,7 @@ import com.paper.BBM.UserManager;
 
 @Controller
 public class VerifyCodeController {
-    @RequestMapping("/verifycode")
+    @RequestMapping("api/verifycode")
     @ResponseBody
     public String sendcode(String email) throws ClassNotFoundException, SQLException{
         UserManager usermanager=new UserManager();
