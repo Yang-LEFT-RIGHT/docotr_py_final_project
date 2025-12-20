@@ -179,6 +179,11 @@ public class UserManager {
         }
         return students;
     }
+    public void insert_info_Stu(Students student) throws SQLException{
+        // 使用参数化查询
+        String sqlString = "INSERT INTO students (student_id,password,name,phone,email,major,student_type,supervisor_id,enrollment_year,training_mode,wechat_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+        mysqlhelper.executeSQL(sqlString, student.getStudent_id(), student.getPassword(), student.getName(), student.getPhone(), student.getEmail(), student.getMajor(), student.getStudent_type(), student.getSupervisor_id(), student.getEnrollment_year(), student.getTraining_mode(), student.getWechat_id());
+    }
 
     public Admins fetch_info_Admin(String employee_id) throws SQLException{
         Admins admin = new Admins();

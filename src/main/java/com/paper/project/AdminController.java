@@ -31,4 +31,22 @@ public class AdminController {
         }
         return students;
     }
+    @PostMapping("api/admin/studentinfo/update")
+    @ResponseBody
+    public Map<String,Object> adminUpdate(@RequestBody List<Students> students) throws ClassNotFoundException, SQLException{
+        UserManager usermanager=null;
+        Map<String,Object> response=new HashMap<>();
+        try{
+            usermanager=new UserManager();
+            for(Students student:students){
+                usermanager.insert_info_Stu(student);
+            }
+            response.put("success", true);
+        }finally{
+            if (usermanager != null) {
+                usermanager.close();
+            }
+        }
+        return response;
+    }
 }
